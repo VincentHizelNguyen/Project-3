@@ -209,3 +209,29 @@ Visa D-4-1 là loại visa chuyên biệt dành cho sinh viên quốc tế muố
 3. Nguồn tài chính có thể giải thích và phù hợp với tổng chi phí dự kiến không?
 4. Kế hoạch học tập có mục tiêu cụ thể và nhất quán với hồ sơ cá nhân không?
 5. Người học đã hiểu rằng làm thêm cần đáp ứng điều kiện và được chấp thuận trước khi bắt đầu chưa?
+
+## Kế Hoạch Chuẩn Bị Trước Khi Nộp Hồ Sơ D-4-1
+
+Học sinh có thể chia quá trình chuẩn bị thành các giai đoạn:
+
+### Giai đoạn 1: Xác Định Chương Trình
+- Chọn trường có chương trình đào tạo tiếng Hàn phù hợp.
+- Tìm hiểu lịch khai giảng và thời hạn đăng ký.
+- Kiểm tra yêu cầu tuyển sinh của trường.
+
+### Giai đoạn 2: Chuẩn Bị Hồ Sơ Học Tập
+- Chuẩn bị bằng cấp và bảng điểm.
+- Viết kế hoạch học tập.
+- Giải thích mục tiêu học tiếng Hàn và định hướng sau khóa học.
+
+### Giai đoạn 3: Chuẩn Bị Hồ Sơ Tài Chính
+- Xác định người bảo lãnh nếu có.
+- Chuẩn bị giấy tờ chứng minh nguồn tài chính.
+- Kiểm tra tính nhất quán giữa các giấy tờ.
+
+### Giai đoạn 4: Kiểm Tra Trước Khi Nộp
+- Đối chiếu thông tin cá nhân.
+- Kiểm tra giấy nhập học.
+- Rà soát biểu mẫu và giấy tờ theo hướng dẫn hiện hành.
+
+Các giai đoạn trên là quy trình chuẩn bị tham khảo. Yêu cầu thực tế phụ thuộc vào trường và cơ quan tiếp nhận hồ sơ.

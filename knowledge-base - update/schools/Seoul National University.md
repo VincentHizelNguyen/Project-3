@@ -146,3 +146,17 @@ A: Thường 2-3 tháng sau khi nộp hồ sơ đầy đủ.
 
 **Q: Có hỗ trợ tìm việc làm thêm không?**
 A: Có, sinh viên có thể làm thêm tối đa 20 giờ/tuần với visa D-2.
+
+## Hướng Dẫn Chuẩn Bị Hồ Sơ Và Lựa Chọn Chương Trình
+
+Ứng viên quan tâm đến Seoul National University nên tìm hiểu kỹ yêu cầu tuyển sinh của chương trình và khoa dự định đăng ký.
+
+Các nội dung cần chuẩn bị:
+- Bảng điểm và thành tích học tập.
+- Chứng chỉ ngoại ngữ theo yêu cầu chương trình.
+- Personal Statement và Study Plan.
+- Thư giới thiệu nếu chương trình yêu cầu.
+- Hồ sơ hoạt động học thuật và nghiên cứu nếu có.
+
+Lưu ý:
+Yêu cầu tuyển sinh có thể khác nhau giữa các khoa và bậc học. Ứng viên cần kiểm tra thông báo tuyển sinh chính thức của trường trước khi nộp hồ sơ.

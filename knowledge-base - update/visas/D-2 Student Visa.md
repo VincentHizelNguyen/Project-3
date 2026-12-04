@@ -124,3 +124,19 @@ Visa D-2 là loại visa dành cho sinh viên quốc tế muốn theo học các
 2. Đối chiếu mức tài chính theo địa điểm học, học bổng và hướng dẫn hồ sơ tại thời điểm nộp.
 3. Kiểm tra ngày cấp, bản dịch và yêu cầu chứng thực của từng giấy tờ.
 4. Ghi nhận riêng các trường hợp được yêu cầu bổ sung hoặc phỏng vấn; không suy diễn rằng mọi hồ sơ đều phải phỏng vấn.
+
+## Checklist Tự Kiểm Tra Hồ Sơ D-2
+
+Trước khi nộp hồ sơ visa D-2, học sinh nên rà soát các nội dung sau:
+
+- Hộ chiếu và thông tin cá nhân còn hợp lệ.
+- Giấy nhập học phù hợp với chương trình đăng ký.
+- Bằng cấp và bảng điểm đầy đủ.
+- Giấy tờ tài chính có thông tin nhất quán.
+- Các tài liệu đã được dịch thuật và chứng thực theo yêu cầu.
+- Thông tin trên các biểu mẫu thống nhất với giấy tờ gốc.
+- Đã kiểm tra yêu cầu bổ sung của cơ quan tiếp nhận hồ sơ.
+
+Nếu phát hiện thông tin sai lệch hoặc thiếu giấy tờ, học sinh nên xử lý trước khi nộp hồ sơ.
+
+Checklist này chỉ phục vụ mục đích tham khảo, không thay thế danh sách giấy tờ chính thức của cơ quan lãnh sự.

@@ -173,3 +173,15 @@
 
 *Cập nhật lần cuối: Tháng 5/2025*  
 *Để biết thông tin mới nhất, vui lòng truy cập website hoặc liên hệ trực tiếp.*
+
+## Quy Trình Phối Hợp Giữa Các Phòng Ban
+
+Để hỗ trợ học sinh xuyên suốt quá trình du học, KSCC mô phỏng quy trình phối hợp giữa các bộ phận như sau:
+
+- Phòng Tư vấn Đại học: Tiếp nhận nguyện vọng và đề xuất trường, ngành học.
+- Phòng Học bổng: Tìm kiếm chương trình học bổng và hướng dẫn chuẩn bị hồ sơ.
+- Phòng Xử lý Visa: Kiểm tra giấy tờ và hỗ trợ chuẩn bị hồ sơ xin visa.
+- Phòng Hỗ trợ Sinh viên: Cung cấp thông tin về nơi ở, sinh hoạt và thích nghi với môi trường mới.
+- Ban Lãnh đạo: Xử lý các trường hợp phức tạp và giám sát chất lượng dịch vụ.
+
+Đây là mô hình phân công nghiệp vụ minh họa cho hệ thống tư vấn.

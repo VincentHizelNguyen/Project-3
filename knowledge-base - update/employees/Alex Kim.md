@@ -131,3 +131,18 @@
 ---
 
 *Để đặt lịch tư vấn với Alex, vui lòng liên hệ qua hotline hoặc đặt lịch trực tuyến tại website của chúng tôi.*
+
+## Quy Trình Tư Vấn Và Tình Huống Minh Họa
+
+Alex Kim phụ trách tư vấn định hướng đại học, đặc biệt đối với học sinh quan tâm đến các trường thuộc nhóm SKY.
+
+Các công việc hỗ trợ:
+- Đánh giá bảng điểm và năng lực học thuật.
+- Tư vấn lựa chọn ngành học phù hợp với định hướng nghề nghiệp.
+- Hướng dẫn xây dựng Personal Statement và Study Plan.
+- Kiểm tra mức độ phù hợp giữa hồ sơ học sinh và yêu cầu chương trình.
+
+Tình huống minh họa:
+Một học sinh có GPA 3.2/4.0, chưa có TOPIK và mong muốn theo học ngành Business tại Hàn Quốc. Alex sẽ đánh giá hồ sơ học thuật, tìm hiểu yêu cầu ngoại ngữ của chương trình và đề xuất các phương án chuẩn bị phù hợp.
+
+Đây là tình huống giả lập phục vụ demo chatbot, không phải trường hợp học sinh thực tế.

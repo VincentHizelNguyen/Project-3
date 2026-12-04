@@ -171,3 +171,19 @@
 
 *"Mỗi học sinh là một câu chuyện độc đáo. Nhiệm vụ của chúng ta là giúp họ viết nên chương mới đẹp nhất trong cuộc đời."*  
 **- Ông Park Min Jae, Deputy CEO**
+
+## Hỗ Trợ Hội Nhập Và Thích Nghi Tại Hàn Quốc
+
+Park Min Jae hỗ trợ học sinh tìm hiểu môi trường giáo dục và văn hóa Hàn Quốc.
+
+Các công việc hỗ trợ:
+- Giải thích sự khác biệt giữa môi trường học tập tại Việt Nam và Hàn Quốc.
+- Cung cấp thông tin tham khảo về văn hóa học đường.
+- Hướng dẫn học sinh chuẩn bị cho cuộc sống tại Hàn Quốc.
+- Hỗ trợ định hướng liên hệ với bộ phận sinh viên quốc tế của trường.
+- Tư vấn cách xử lý những khó khăn trong giai đoạn đầu nhập học.
+
+Tình huống minh họa:
+Một học sinh mới đến Hàn Quốc gặp khó khăn trong giao tiếp và chưa quen với phương pháp học tập. Park Min Jae sẽ hướng dẫn học sinh tìm kiếm các chương trình hỗ trợ sinh viên quốc tế và xây dựng kế hoạch thích nghi.
+
+Nội dung trên là mô phỏng hoạt động hỗ trợ của KSCC.

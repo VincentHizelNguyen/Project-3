@@ -86,3 +86,15 @@ Trở thành trung tâm tư vấn du học Hàn Quốc hàng đầu tại Việt
 **Email**: info@koreastudyvn.com  
 **Website**: www.koreastudyvn.com  
 **Giờ làm việc**: 8:00 - 18:00 (Thứ 2 - Chủ nhật)
+
+## Quy Trình Tiếp Nhận Và Đồng Hành Với Học Sinh
+
+Quy trình tư vấn tại KSCC được mô phỏng qua 5 giai đoạn:
+
+1. Tiếp nhận thông tin: Ghi nhận nguyện vọng, trình độ học vấn, năng lực ngoại ngữ và ngân sách dự kiến của học sinh.
+2. Đánh giá hồ sơ: Phân tích điểm mạnh, điểm yếu và những điều kiện học sinh cần cải thiện.
+3. Xây dựng lộ trình: Đề xuất trường học, ngành học và kế hoạch chuẩn bị hồ sơ phù hợp.
+4. Hỗ trợ đăng ký: Hướng dẫn chuẩn bị giấy tờ, theo dõi tiến độ và giải đáp thắc mắc.
+5. Hỗ trợ sau nhập học: Cung cấp thông tin về nơi ở, sinh hoạt và các thủ tục cần thiết khi đến Hàn Quốc.
+
+Thông tin về quy trình trên là mô hình nghiệp vụ phục vụ hoạt động tư vấn và demo chatbot.

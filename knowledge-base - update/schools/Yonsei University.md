@@ -208,3 +208,18 @@ A: Sinchon có lịch sử, gần trung tâm Seoul. Songdo hiện đại hơn, t
 
 **Q: Có hỗ trợ tìm việc cho sinh viên quốc tế không?**
 A: Có Career Center hỗ trợ, nhưng cần có tiếng Hàn tốt cho hầu hết công việc tại Hàn Quốc.
+
+## Hướng Dẫn Lựa Chọn Campus Và Chương Trình
+
+Khi tìm hiểu Yonsei University, học sinh nên phân biệt campus, đơn vị đào tạo và chương trình đăng ký.
+
+Các yếu tố cần xem xét:
+- Chương trình học và ngôn ngữ giảng dạy.
+- Campus nơi chương trình được tổ chức.
+- Yêu cầu ngoại ngữ và hồ sơ đầu vào.
+- Học phí và chi phí sinh hoạt dự kiến.
+- Dịch vụ hỗ trợ sinh viên quốc tế.
+
+Đối với học sinh chưa có định hướng rõ ràng, nên xác định ngành học và mục tiêu nghề nghiệp trước khi lựa chọn chương trình.
+
+Thông tin tuyển sinh cần được đối chiếu với thông báo chính thức của Yonsei University.

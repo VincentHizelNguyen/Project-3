@@ -360,3 +360,16 @@ A: Không bắt buộc cho academic programs, nhưng hữu ích cho sinh hoạt 
 
 **Q: Research opportunities cho undergraduate có tốt không?**
 A: Excellent. Hầu hết students tham gia research projects từ năm 2-3.
+
+## Định Hướng Cho Ứng Viên Nhóm STEM
+
+KAIST phù hợp để học sinh có định hướng khoa học, công nghệ, kỹ thuật và nghiên cứu tìm hiểu các chương trình đào tạo.
+
+Những yếu tố nên đánh giá:
+- Nền tảng Toán học và Khoa học.
+- Thành tích học tập ở các môn liên quan.
+- Kinh nghiệm nghiên cứu hoặc dự án cá nhân nếu có.
+- Khả năng sử dụng tiếng Anh hoặc tiếng Hàn theo yêu cầu chương trình.
+- Mục tiêu học tập và định hướng nghiên cứu.
+
+Ứng viên cần kiểm tra yêu cầu tuyển sinh riêng của từng chương trình thay vì áp dụng một bộ tiêu chí chung cho toàn trường.

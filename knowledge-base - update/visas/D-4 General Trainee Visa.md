@@ -174,3 +174,18 @@ Visa D-4 là loại visa dành cho các hoạt động học tập, nghiên cứ
 2. Kiểm tra trường/tổ chức đào tạo và kỳ học.
 3. So khớp thông tin người học trên hộ chiếu, giấy nhập học và biểu mẫu.
 4. Đánh dấu hồ sơ cần xác minh thêm nếu có khoảng trống học tập, thay đổi mục đích hoặc nguồn tài chính chưa rõ.
+
+## Những Lỗi Cần Tránh Khi Chuẩn Bị Hồ Sơ D-4
+
+Một số vấn đề học sinh nên kiểm tra trước khi nộp hồ sơ:
+
+1. Thông tin cá nhân không thống nhất giữa hộ chiếu và giấy tờ học tập.
+2. Chưa giải thích rõ mục đích tham gia chương trình đào tạo.
+3. Kế hoạch học tập không phù hợp với chương trình đăng ký.
+4. Giấy tờ tài chính thiếu thông tin hoặc khó xác minh.
+5. Chưa kiểm tra yêu cầu riêng của trường hoặc tổ chức đào tạo.
+6. Sử dụng biểu mẫu hoặc giấy tờ không đúng hướng dẫn hiện hành.
+
+Khi phát hiện sai sót, học sinh nên liên hệ đơn vị tiếp nhận hoặc cơ quan có thẩm quyền để được hướng dẫn.
+
+Các lưu ý trên là hướng dẫn kiểm tra hồ sơ chung, không phải danh sách đầy đủ các điều kiện pháp lý của visa D-4.

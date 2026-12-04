@@ -328,3 +328,16 @@ A: Excellent. 100% students tham gia URP, nhiều cơ hội publish papers.
 
 **Q: Job prospects sau tốt nghiệp như thế nào?**
 A: Rất tốt, đặc biệt cho R&D positions. Many graduates become leaders trong tech industry.
+
+## Định Hướng Cho Ứng Viên Khoa Học Và Kỹ Thuật
+
+POSTECH là lựa chọn để học sinh quan tâm đến khoa học cơ bản, kỹ thuật và nghiên cứu tìm hiểu.
+
+Khi chuẩn bị hồ sơ, ứng viên nên:
+- Xác định lĩnh vực khoa học hoặc kỹ thuật muốn theo đuổi.
+- Tổng hợp thành tích học tập liên quan.
+- Trình bày các dự án, hoạt động nghiên cứu nếu có.
+- Xây dựng kế hoạch học tập rõ ràng.
+- Tìm hiểu yêu cầu ngoại ngữ và tuyển sinh của chương trình.
+
+Khi so sánh POSTECH với các trường định hướng nghiên cứu khác, học sinh nên cân nhắc ngành học, môi trường nghiên cứu và mục tiêu cá nhân.

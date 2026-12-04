@@ -252,3 +252,16 @@ A: Anam ở Seoul, uy tín cao hơn. Sejong chi phí thấp hơn, môi trường
 
 **Q: Có hỗ trợ sinh viên quốc tế không?**
 A: Có buddy system, Korean language support, cultural programs.
+
+## Định Hướng Ứng Tuyển
+
+Khi tư vấn ứng tuyển Korea University, cần đánh giá sự phù hợp giữa năng lực học tập, ngành học và mục tiêu nghề nghiệp của học sinh.
+
+Các bước chuẩn bị:
+1. Xác định ngành và bậc học mong muốn.
+2. Kiểm tra yêu cầu đầu vào của khoa.
+3. Chuẩn bị bảng điểm và bằng cấp.
+4. Chuẩn bị chứng chỉ ngoại ngữ theo yêu cầu.
+5. Hoàn thiện bài luận và các giấy tờ bổ sung.
+
+Học sinh nên xem xét cả nội dung chương trình, cơ hội học tập và khả năng tài chính trước khi đưa ra quyết định.

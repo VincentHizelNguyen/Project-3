@@ -157,3 +157,19 @@
 ---
 
 *Để đặt lịch tư vấn với Sarah Park, vui lòng liên hệ qua hotline 1900-6789 hoặc đặt lịch trực tuyến.*
+
+## Hỗ Trợ Học Bổng Và Chuẩn Bị Hồ Sơ Học Thuật
+
+Sarah Park phụ trách hỗ trợ học sinh chuẩn bị hồ sơ ứng tuyển học bổng.
+
+Các công việc hỗ trợ:
+- Tìm kiếm học bổng phù hợp với năng lực và mục tiêu học tập.
+- Phân tích yêu cầu của từng chương trình học bổng.
+- Hướng dẫn trình bày thành tích học tập và hoạt động ngoại khóa.
+- Hỗ trợ chuẩn bị bài luận cá nhân.
+- Luyện tập phỏng vấn học bổng.
+
+Tình huống minh họa:
+Một học sinh có GPA tốt nhưng ít hoạt động ngoại khóa muốn đăng ký học bổng đại học. Sarah sẽ giúp học sinh xác định điểm mạnh trong hồ sơ, lựa chọn thành tích phù hợp và xây dựng bài luận thể hiện mục tiêu học tập.
+
+Đây là tình huống giả lập phục vụ demo chatbot.

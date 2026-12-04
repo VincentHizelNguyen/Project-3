@@ -1,0 +1,186 @@
+id,knowledge_base,method,question,reference_answer,generated_answer,retrieved_documents,retrieval_scores,retrieval_time_seconds,generation_time_seconds,total_time_seconds,exact_match,token_f1,prompt_tokens,completion_tokens,error
+1,original,dense,Korea Study Consultant Center được thành lập khi nào?,Korea Study Consultant Center được thành lập năm 2018.,Korea Study Consultant Center được thành lập vào năm **2018**.,"[""knowledge-base\\company\\about.md"", ""knowledge-base\\company\\overview.md""]","[0.8420314788818359, 0.7483898997306824]",0.100426199962385,1.4216936000157148,1.5222161000128835,0,0.9473684210526316,3051,76,
+2,original,dense,Tên viết tắt của Korea Study Consultant Center là gì?,Tên viết tắt là KSCC.,Tên viết tắt của Korea Study Consultant Center là **KSCC**.,"[""knowledge-base\\company\\overview.md"", ""knowledge-base\\company\\about.md""]","[0.8039847016334534, 0.7868403196334839]",0.02159869996830821,0.8605005999561399,0.8822107999585569,0,0.6666666666666666,3052,67,
+3,original,dense,Tên tiếng Hàn của Korea Study Consultant Center là gì?,Tên tiếng Hàn là 한국 유학 상담 센터.,Tên tiếng Hàn của Korea Study Consultant Center là **한국 유학 상담 센터**.,"[""knowledge-base\\company\\overview.md"", ""knowledge-base\\company\\about.md""]","[0.8320749998092651, 0.8138389587402344]",0.024730399949476123,11.242746399948373,11.267569200019352,0,0.761904761904762,3052,83,
+4,original,dense,KSCC hoạt động trong lĩnh vực nào?,"KSCC là công ty tư vấn giáo dục quốc tế, tập trung vào tư vấn du học Hàn Quốc.",KSCC hoạt động trong lĩnh vực **tư vấn giáo dục quốc tế** (cụ thể là tư vấn du học Hàn Quốc).,"[""knowledge-base\\company\\overview.md"", ""knowledge-base\\schools\\KAIST.md""]","[0.4328728914260864, 0.33913201093673706]",0.01936630008276552,28.147445100010373,28.16698630002793,0,0.7,3680,124,
+5,original,dense,Trụ sở chính của KSCC ở đâu?,"Tầng 12, Tòa nhà Lotte Center, 54 Liễu Giai, Ba Đình, Hà Nội.","Trụ sở chính của KSCC nằm tại **Tầng 12, Tòa nhà Lotte Center, 54 Liễu Giai, Ba Đình, Hà Nội**.","[""knowledge-base\\company\\overview.md"", ""knowledge-base\\schools\\KAIST.md""]","[0.4472658038139343, 0.39416050910949707]",0.022818999947048724,14.482196200056933,14.5063463000115,0,0.787878787878788,3681,182,
+6,original,dense,Số điện thoại của trụ sở Hà Nội là gì?,Số điện thoại là (024) 3935-2468.,"Xin lỗi, trong tài liệu cung cấp không có số điện thoại của trụ sở Hà Nội.","[""knowledge-base\\employees\\Nguyen Thi Lan.md"", ""knowledge-base\\employees\\Park Min Jae.md""]","[0.6390179395675659, 0.4505637288093567]",0.019197399960830808,30.674489700002596,30.693802500027232,0,0.25,3856,250,
+7,original,dense,Email của trụ sở Hà Nội là gì?,Email là hanoi@koreastudyvn.com.,Email chính thức của trụ sở Hà Nội là **lan.nguyen@koreastudyvn.com**.,"[""knowledge-base\\employees\\Nguyen Thi Lan.md"", ""knowledge-base\\employees\\Park Min Jae.md""]","[0.6114673614501953, 0.43883204460144043]",0.016587699996307492,30.531667300034314,30.548545800033025,0,0.4444444444444444,3853,283,
+8,original,dense,Chi nhánh TP.HCM của KSCC ở đâu?,"Tầng 8, Tòa nhà Bitexco, 2 Hải Triều, Quận 1, TP.HCM.","Chi nhánh TP.HCM của Korea Study Consultant Center (KSCC) tọa lạc tại:
+
+**Tầng 8, Tòa nhà Bitexco, 2 Hải Triều, Quận 1, TP.HCM**","[""knowledge-base\\company\\overview.md"", ""knowledge-base\\schools\\KAIST.md""]","[0.46907415986061096, 0.4227786064147949]",0.025684399995952845,30.02179360005539,30.047749300021678,0,0.6486486486486487,3683,138,
+9,original,dense,Số điện thoại chi nhánh TP.HCM là gì?,Số điện thoại là (028) 3824-1357.,Thông tin về số điện thoại chi nhánh TP.HCM không được cung cấp trong tài liệu tham khảo.,"[""knowledge-base\\employees\\Nguyen Thi Lan.md"", ""knowledge-base\\schools\\KAIST.md""]","[0.34839117527008057, 0.31746411323547363]",0.07612889993470162,28.034917399985716,28.11147240002174,0,0.23076923076923078,3607,219,
+10,original,dense,Văn phòng đại diện của KSCC tại Seoul ở đâu?,"Văn phòng ở #1203, Gangnam Finance Center, Gangnam-gu, Seoul, Hàn Quốc.","Văn phòng đại diện của KSCC tại Seoul nằm tại:
+
+**#1203, Gangnam Finance Center, Gangnam‑gu, Seoul, South Korea**","[""knowledge-base\\schools\\Seoul National University.md"", ""knowledge-base\\company\\overview.md""]","[0.7090750336647034, 0.6940783262252808]",0.021082499995827675,28.059880100074224,28.09152790007647,0,0.5806451612903226,3505,138,
+11,original,dense,Hotline chung của KSCC là số nào?,Hotline chung là 1900-6789.,Hotline chung của KSCC là **1900‑6789**.,"[""knowledge-base\\company\\overview.md"", ""knowledge-base\\schools\\KAIST.md""]","[0.31855088472366333, 0.26034700870513916]",0.04319039999973029,28.164611699990928,28.208126200013794,0,0.8333333333333333,3681,97,
+12,original,dense,Website của KSCC là gì?,Website được ghi trong dữ liệu là www.koreastudyvn.com.,Website của KSCC là **www.koreastudyvn.com**.,"[""knowledge-base\\company\\overview.md"", ""knowledge-base\\schools\\KAIST.md""]","[0.43597912788391113, 0.39638227224349976]",0.02706140000373125,29.18134040001314,29.208550900104456,0,0.588235294117647,3678,123,
+13,original,dense,KSCC có bao nhiêu nhân viên theo hồ sơ tổng quan?,KSCC có tổng cộng 32 nhân viên.,"Theo hồ sơ tổng quan, KSCC có **32 nhân viên**.","[""knowledge-base\\company\\overview.md"", ""knowledge-base\\company\\about.md""]","[0.3772997260093689, 0.3042255938053131]",0.026371599989943206,23.730986399925314,23.757511799922213,0,0.7058823529411764,3054,87,
+14,original,dense,KSCC có bao nhiêu trường đại học đối tác trong thống kê tích lũy 2018–2023?,Dữ liệu tổng quan ghi nhận 68 trường đối tác.,"Theo thống kê tích lũy từ năm 2018 đến 2023, Korea Study Consultant Center (KSCC) có **68 trường đại học đối tác**.","[""knowledge-base\\company\\about.md"", ""knowledge-base\\company\\overview.md""]","[0.4368569254875183, 0.4363061785697937]",0.04948990000411868,23.283324699965306,23.332979100057855,0,0.25000000000000006,3065,135,
+15,original,dense,KSCC hỗ trợ bao nhiêu học sinh trong kết quả năm 2023?,Kết quả năm 2023 ghi nhận 485 học sinh được hỗ trợ.,"Trong kết quả năm 2023, Korea Study Consultant Center (KSCC) đã hỗ trợ **485 học sinh**.","[""knowledge-base\\company\\about.md"", ""knowledge-base\\company\\overview.md""]","[0.4707738161087036, 0.3869301974773407]",0.04512479994446039,24.05681769992225,24.1023259999929,0,0.6428571428571429,3057,105,
+16,original,dense,Tỷ lệ đậu visa của KSCC trong kết quả năm 2023 là bao nhiêu?,"Tỷ lệ đậu visa năm 2023 được ghi là 98,7%.","Xin lỗi, trong tài liệu được cung cấp không có thông tin về tỷ lệ đậu visa của KSCC trong năm 2023.","[""knowledge-base\\visas\\D-2 Student Visa.md"", ""knowledge-base\\visas\\D-4 General Trainee Visa.md""]","[0.3360835909843445, 0.32267671823501587]",0.027734600007534027,21.667440799996257,21.696590800071135,0,0.4242424242424242,2781,156,
+17,original,dense,KSCC đạt bao nhiêu suất học bổng trong năm 2023?,"Năm 2023, KSCC đạt 127 suất học bổng với tổng giá trị 8,2 tỷ VNĐ.",KSCC đạt **127 suất học bổng** trong năm 2023.,"[""knowledge-base\\company\\about.md"", ""knowledge-base\\company\\overview.md""]","[0.42217886447906494, 0.3763572573661804]",0.024587600026279688,24.380183500004932,24.404909499920905,0,0.64,3056,112,
+18,original,dense,Tổng số học sinh được hỗ trợ tích lũy giai đoạn 2018–2023 là bao nhiêu?,Dữ liệu ghi nhận 2.156 học sinh trong giai đoạn 2018–2023.,"Tổng số học sinh được hỗ trợ tích lũy trong giai đoạn 2018–2023 là **hơn 2,000 học sinh**.","[""knowledge-base\\company\\about.md"", ""knowledge-base\\visas\\D-2 Student Visa.md""]","[0.4124825596809387, 0.3038541376590729]",0.025244100019335747,0.85176289989613,0.8771766000427306,0,0.4848484848484849,2321,243,
+19,original,dense,KSCC có chứng nhận quản lý chất lượng nào?,KSCC có chứng nhận ISO 9001:2015 về quản lý chất lượng dịch vụ.,KSCC đã được cấp **chứng nhận ISO 9001:2015** – tiêu chuẩn quốc tế về quản lý chất lượng dịch vụ.,"[""knowledge-base\\company\\overview.md"", ""knowledge-base\\company\\services.md""]","[0.430663138628006, 0.3784186840057373]",0.024612699984572828,26.290910299983807,26.316549899987876,0,0.7647058823529412,3813,115,
+20,original,dense,KSCC là thành viên của những tổ chức nào?,"Dữ liệu liệt kê Hiệp hội Tư vấn Du học Việt Nam (VIECA), Liên minh Giáo dục Việt Nam – Hàn Quốc và Mạng lưới Đối tác Giáo dục Quốc tế (IEPN).","KSCC là thành viên của các tổ chức sau:
+
+- Hiệp hội Tư vấn Du học Việt Nam (VIECA)
+- Liên minh Giáo dục Việt Nam – Hàn Quốc
+- Mạng lưới Đối tác Giáo dục Quốc tế (IEPN)","[""knowledge-base\\company\\overview.md"", ""knowledge-base\\schools\\KAIST.md""]","[0.42143410444259644, 0.3611091375350952]",0.023961299913935363,28.44654819997959,28.470794099965133,0,0.787878787878788,3682,234,
+21,original,dense,KSCC cung cấp dịch vụ tư vấn du học ở những bậc học nào?,"KSCC tư vấn chương trình đại học, thạc sĩ, tiến sĩ, trường nghề/cao đẳng và chương trình trao đổi sinh viên.","KSCC cung cấp dịch vụ tư vấn du học cho các bậc học sau:
+
+- **Đại học** (Bằng cử nhân – 학사)
+- **Thạc sĩ** (석사)
+- **Tiến sĩ** (박사)
+- **Trường nghề và cao đẳng**
+- **Chương trình trao đổi sinh viên**","[""knowledge-base\\company\\services.md"", ""knowledge-base\\company\\about.md""]","[0.5501728057861328, 0.47904765605926514]",0.030094000045210123,24.531019899994135,24.561693399911746,0,0.6779661016949153,2971,236,
+22,original,dense,Tư vấn chọn trường của KSCC dựa trên những yếu tố nào?,"Dựa trên điều kiện tài chính, trình độ học vấn, mục tiêu, sở thích và định hướng nghề nghiệp của học sinh.","Tư vấn chọn trường của Korea Study Consultant Center (KSCC) dựa trên các yếu tố sau:
+
+| Yếu tố | Nội dung chi tiết |
+|--------|-------------------|
+| **Phân tích hồ sơ cá nhân** | Đánh giá năng lực học tập, sở thích và định hướng nghề nghiệp của sinh viên. |
+| **Điều kiện tài chính** | Xem xét ngân sách, học phí và các nguồn tài trợ có thể có. |
+| **Trình độ học vấn** | Đánh giá bằng cấp hiện tại, điểm số, chứng chỉ ngoại ngữ (TOPIK, IELTS, TOEFL) để xác định mức học bổng và chương trình phù hợp. |
+| **Mục tiêu nghề nghiệp** | Xác định ngành học và trường có cơ hội việc làm, mức lương tương lai phù hợp với mục tiêu của sinh viên. |
+| **Thông tin chi tiết về ngành học** | Chương trình đào tạo, cơ hội việc làm, mức lương, nhu cầu thị trường lao động. |
+| **So sánh các trường đại học** | Ranking, học phí, địa điểm, môi trường học tập, cơ sở vật chất, mạng lưới cựu sinh viên. |
+
+Những yếu tố này được KSCC kết hợp để tư vấn chọn trường và ngành học phù hợp nhất với từng cá nhân.","[""knowledge-base\\company\\services.md"", ""knowledge-base\\company\\about.md""]","[0.4841691553592682, 0.4653758704662323]",0.032809600001201034,23.637596999993548,23.670830300077796,0,0.2085308056872038,2969,549,
+23,original,dense,Tư vấn cơ bản chọn trường có mức phí bao nhiêu?,Tư vấn cơ bản miễn phí trong 1–2 buổi.,**Tư vấn cơ bản chọn trường** là **miễn phí** (đối với 1–2 buổi).,"[""knowledge-base\\company\\services.md"", ""knowledge-base\\company\\about.md""]","[0.36114931106567383, 0.33378615975379944]",0.02210569998715073,25.10445380001329,25.128092500031926,0,0.75,2967,126,
+24,original,dense,Gói tư vấn chuyên sâu chọn trường có giá bao nhiêu?,Gói tư vấn chuyên sâu có giá 2.000.000 VNĐ.,Gói tư vấn chuyên sâu chọn trường có giá **2 000 000 VNĐ**.,"[""knowledge-base\\company\\services.md"", ""knowledge-base\\company\\about.md""]","[0.40197229385375977, 0.38276880979537964]",0.03384669998195022,26.54979389999062,26.583786600036547,0,0.9166666666666666,2967,147,
+25,original,dense,KSCC hỗ trợ những công việc nào khi chuẩn bị hồ sơ?,"KSCC rà soát và hoàn thiện hồ sơ, dịch thuật giấy tờ, hỗ trợ viết thư động cơ, định dạng CV học thuật và hướng dẫn xin thư giới thiệu.","KSCC hỗ trợ các công việc sau khi bạn chuẩn bị hồ sơ du học:
+
+| Công việc | Nội dung hỗ trợ |
+|-----------|-----------------|
+| **Rà soát và hoàn thiện hồ sơ** | Kiểm tra tính đầy đủ, chính xác của tất cả giấy tờ (bằng tốt nghiệp, bảng điểm, chứng chỉ ngoại ngữ, giấy khám sức khỏe, sao kê tài khoản, giấy tờ tùy thân). |
+| **Dịch thuật chuyên nghiệp** | Dịch toàn bộ hồ sơ sang tiếng Hàn và tiếng Anh (đảm bảo đúng chuẩn ngôn ngữ và pháp lý). |
+| **Viết thư động cơ (자기소개서)** | Hỗ trợ viết và chỉnh sửa thư theo yêu cầu của từng trường, giúp bạn truyền đạt mục tiêu học tập và nghề nghiệp một cách thuyết phục. |
+| **CV học thuật** | Định dạng CV theo chuẩn quốc tế, nhấn mạnh thành tích học tập và kinh nghiệm phù hợp với chương trình học. |
+| **Thư giới thiệu** | Hướng dẫn cách xin thư giới thiệu từ giáo viên, giám đốc hoặc người sử dụng lao động, đồng thời hỗ trợ soạn thảo nội dung thư. |
+
+Những dịch vụ này giúp hồ sơ của bạn hoàn chỉnh, chuyên nghiệp và đáp ứng đầy đủ yêu cầu của các trường đại học, viện nghiên cứu và cơ quan visa Hàn Quốc.","[""knowledge-base\\company\\overview.md"", ""knowledge-base\\company\\services.md""]","[0.39807993173599243, 0.32880979776382446]",0.030410500010475516,29.53329420008231,29.564939800067805,0,0.25316455696202533,3816,578,
+26,original,dense,Gói chuẩn bị hồ sơ cơ bản có giá bao nhiêu?,Gói cơ bản có giá 5.000.000 VNĐ.,"Xin lỗi, tôi không có thông tin về giá gói chuẩn bị hồ sơ cơ bản trong dữ liệu được cung cấp.","[""knowledge-base\\company\\overview.md"", ""knowledge-base\\visas\\D-4 General Trainee Visa.md""]","[0.17009508609771729, 0.16570287942886353]",0.02212320000398904,27.07774419989437,27.10098519991152,0,0.3225806451612903,3519,172,
+27,original,dense,Gói chuẩn bị hồ sơ cao cấp có giá bao nhiêu?,Gói cao cấp có giá 8.000.000 VNĐ và bao gồm dịch thuật công chứng.,"Xin lỗi, trong tài liệu cung cấp hiện chưa có thông tin về giá của “Gói chuẩn bị hồ sơ cao cấp”. Bạn có thể liên hệ trực tiếp với trung tâm qua số điện thoại (024) 3935‑2468 (Hà Nội) hoặc (028) 3824‑1357 (TP.HCM) để được tư vấn chi tiết.","[""knowledge-base\\company\\overview.md"", ""knowledge-base\\company\\about.md""]","[0.24347680807113647, 0.20950694382190704]",0.023239500005729496,27.122151299961843,27.145606799982488,0,0.14492753623188406,3054,157,
+28,original,dense,KSCC hỗ trợ những loại visa du học nào?,"Dữ liệu dịch vụ liệt kê D-2, D-4, D-4-1 và D-4-7.","KSCC hỗ trợ hai loại visa du học chính tại Hàn Quốc:
+
+| Loại visa | Mô tả | Đối tượng |
+|-----------|-------|-----------|
+| **Visa D‑2** | Visa dành cho sinh viên quốc tế theo học các chương trình cấp bằng chính thức (cử nhân, thạc sĩ, tiến sĩ hoặc các chương trình nghề nghiệp). | Sinh viên muốn học bậc đại học, sau đại học hoặc các chương trình nghề nghiệp chính thức. |
+| **Visa D‑4** | Visa dành cho các hoạt động học tập, nghiên cứu và đào tạo ngắn hạn (học tiếng Hàn, khóa đào tạo nghề, chương trình trao đổi sinh viên). | Sinh viên muốn học tiếng Hàn, tham gia khóa đào tạo nghề, hoặc tham gia chương trình trao đổi ngắn hạn. |
+
+Bạn có thể liên hệ với đội ngũ chuyên viên của KSCC để được tư vấn chi tiết về quy trình và hồ sơ cần chuẩn bị cho từng loại visa.","[""knowledge-base\\visas\\D-2 Student Visa.md"", ""knowledge-base\\visas\\D-4 General Trainee Visa.md""]","[0.4823504686355591, 0.4422096908092499]",0.02170849998947233,22.280566700035706,22.304380499990657,0,0.059880239520958084,2771,379,
+29,original,dense,Quy trình xin visa do KSCC mô tả gồm những bước nào?,"Gồm tư vấn loại visa, chuẩn bị hồ sơ, nộp hồ sơ tại lãnh sự quán, theo dõi tiến độ xử lý và nhận visa/hướng dẫn.","Quy trình xin visa do KSCC mô tả gồm **bốn bước chính**:
+
+| Bước | Nội dung | Thời gian ước tính |
+|------|----------|--------------------|
+| **Bước 1: Đánh Giá Hồ Sơ** | • Review toàn bộ tài liệu.<br>• Xác định “red‑flags” (rủi ro).<br>• Tư vấn bổ sung giấy tờ cần thiết.<br>• Đánh giá rủi ro và lập chiến lược. | 1–2 ngày |
+| **Bước 2: Chuẩn Bị Hồ Sơ** | • Kiểm tra lại tất cả tài liệu.<br>• Dịch thuật và công chứng khi cần.<br>• Điền đầy đủ form (đảm bảo 100 % chính xác).<br>• Chuẩn bị tài liệu hỗ trợ. | 2–3 ngày |
+| **Bước 3: Nộp Hồ Sơ** | • Nộp tại Lãnh sự quán/Đại sứ quán.<br>• Đóng lệ phí visa (40 USD).<br>• Theo dõi trạng thái hồ sơ.<br>• Liên hệ follow‑up nếu cần. | 1 ngày |
+| **Bước 4: Follow‑up & Support** | • Giám sát thời gian xử lý.<br>• Xử lý yêu cầu bổ sung (if any).<br>• Chuẩn bị cho phỏng vấn (nếu được yêu cầu).<br>• Cập nhật tiến độ cho khách hàng. | Theo dõi liên tục cho đến khi visa được cấp |
+
+Như vậy, quy trình của KSCC bao gồm **đánh giá, chuẩn bị, nộp và theo dõi** hồ sơ visa.","[""knowledge-base\\employees\\Michael Lee.md"", ""knowledge-base\\visas\\D-4 General Trainee Visa.md""]","[0.40019193291664124, 0.38251298666000366]",0.031865700031630695,25.39984980004374,25.435256600030698,0,0.20087336244541487,3393,625,
+30,original,dense,Phí tư vấn và làm hồ sơ visa của KSCC là bao nhiêu?,Phí tư vấn và làm hồ sơ được ghi là 3.000.000 VNĐ.,"Xin lỗi, trong tài liệu cung cấp hiện chưa có thông tin về mức phí tư vấn và làm hồ sơ visa của KSCC. Nếu cần biết chi tiết, bạn vui lòng liên hệ trực tiếp với KSCC qua email hoặc hotline được ghi trong phần “Liên Hệ Hỗ Trợ”.","[""knowledge-base\\visas\\D-4 General Trainee Visa.md"", ""knowledge-base\\employees\\Michael Lee.md""]","[0.37296193838119507, 0.36120080947875977]",0.02985449996776879,31.154962199972942,31.18503759999294,0,0.28124999999999994,3394,113,
+31,original,dense,KSCC cung cấp những cấp độ khóa học tiếng Hàn nào?,"Có sơ cấp cấp độ 1–2, trung cấp cấp độ 3–4, cao cấp cấp độ 5–6 và lớp luyện thi TOPIK.","KSCC (Korea Study Consultant Center) cung cấp các cấp độ khóa học tiếng Hàn sau:
+
+- **Tiếng Hàn sơ cấp**: Cấp độ 1‑2 (초급)
+- **Tiếng Hàn trung cấp**: Cấp độ 3‑4 (중급)
+- **Tiếng Hàn cao cấp**: Cấp độ 5‑6 (고급)
+- **Luyện thi TOPIK**: Chuẩn bị cho kỳ thi chứng chỉ
+
+Những cấp độ này được thiết kế để phù hợp với trình độ và mục tiêu học tập của từng sinh viên.","[""knowledge-base\\visas\\D-4-1 Korean Language Study Visa.md"", ""knowledge-base\\company\\services.md""]","[0.6671629548072815, 0.661752462387085]",0.02735200000461191,28.40662829997018,28.436412100098096,0,0.4489795918367347,3986,356,
+32,original,dense,KSCC có những hình thức học tiếng Hàn nào?,"Có lớp trực tiếp, học online qua Zoom/Google Meet, kèm riêng 1-1 và lớp cuối tuần.","**KSCC (Korea Study Consultant Center) không trực tiếp cung cấp lớp học tiếng Hàn, mà chuyên tư vấn và kết nối sinh viên với các chương trình học tiếng Hàn uy tín tại Hàn Quốc.**
+
+Dưới đây là những hình thức học tiếng Hàn mà KSCC thường hỗ trợ sinh viên lựa chọn:
+
+| Hình thức | Mô tả | Đối tượng |
+|-----------|-------|-----------|
+| **Chương trình tiếng Hàn tại các trường đại học** | Các khóa học ngắn hạn (10 tuần/ học kỳ) tại các trung tâm ngôn ngữ của các trường đại học hàng đầu: <br>• Yonsei Korean Language Institute (KLI) – 1,750,000 KRW/học kỳ, 10 tuần, địa chỉ: Seoul, Sinchon <br>• Seoul National University Language Education Center – 1,700,000 KRW/học kỳ, 10 tuần, địa chỉ: Seoul, Gwanak‑gu <br>• Korea University Korean Language Center – 1,800,000 KRW/học kỳ, 10 tuần, địa chỉ: Seoul, Anam‑dong <br>• Sogang Korean Language Education Center – 1,790,000 KRW/học kỳ, 10 tuần, địa chỉ: Seoul, Mapo‑gu | Sinh viên quốc tế muốn học tiếng Hàn từ cơ bản đến nâng cao, chuẩn bị cho TOPIK, hoặc muốn nâng cao trình độ để học đại học/cao học. |
+| **Học tiếng Hàn qua visa D‑4‑1** | Visa D‑4‑1 dành cho sinh viên muốn học tiếng Hàn tại các trung tâm ngôn ngữ được công nhận. KSCC hỗ trợ chuẩn bị hồ sơ,","[""knowledge-base\\visas\\D-4-1 Korean Language Study Visa.md"", ""knowledge-base\\company\\about.md""]","[0.6737288236618042, 0.65449059009552]",0.021842199959792197,29.685713000013493,29.710240600048564,0,0.072,3222,700,
+33,original,dense,Học phí lớp tiếng Hàn nhóm mỗi tháng là bao nhiêu?,Lớp nhóm có học phí 1.500.000 VNĐ/tháng.,"Học phí của các trung tâm ngôn ngữ tiếng Hàn thường được tính theo học kỳ (10 tuần, khoảng 2,5 tháng). Dựa vào thông tin trong tài liệu, bạn có thể tính được chi phí trung bình mỗi tháng như sau:
+
+| Trường | Học phí học kỳ | Chi phí trung bình mỗi tháng (≈ học kỳ ÷ 2,5) |
+|--------|----------------|----------------------------------------------|
+| Yonsei Korean Language Institute (KLI) | 1 750 000 KRW | ~ 700 000 KRW |
+| Seoul National University Language Education Center | 1 700 000 KRW | ~ 680 000 KRW |
+| Korea University Korean Language Center | 1 800 000 KRW | ~ 720 000 KRW |
+| Sogang Korean Language Education Center | 1 790 000 KRW | ~ 716 000 KRW |
+
+Vì vậy, học phí nhóm (điểm tập trung) cho một lớp tiếng Hàn thường dao động khoảng **680 000 – 720 000 KRW mỗi tháng** (tương đương khoảng 500 – 550 USD tùy theo tỷ giá).
+
+> **Lưu ý:** Giá có thể thay đổi theo năm học và chính sách của từng trường, nên bạn nên kiểm tra trực tiếp với trường bạn quan tâm.","[""knowledge-base\\visas\\D-4-1 Korean Language Study Visa.md"", ""knowledge-base\\schools\\Seoul National University.md""]","[0.683330774307251, 0.6132810711860657]",0.03541949996724725,32.68030889995862,32.72315550001804,0,0.10112359550561796,3677,642,
+34,original,dense,Chi phí học tiếng Hàn kèm riêng là bao nhiêu?,Kèm riêng có giá 500.000 VNĐ/buổi.,"**Chi phí học tiếng Hàn (không tính chi phí sinh hoạt)**
+
+| Trường / Trung tâm | Học phí 1 học kỳ (10 tuần) | Tương đương USD (khoảng) |
+|--------------------|-----------------------------|--------------------------|
+| Yonsei Korean Language Institute (KLI) | 1 750 000 KRW | ~3 000 USD |
+| Seoul National University Language Education Center | 1 700 000 KRW | ~3 000 USD |
+| Korea University Korean Language Center | 1 800 000 KRW | ~3 000 USD |
+| Sogang Korean Language Education Center | 1 790 000 KRW | ~3 000 USD |
+
+- **Học phí** được tính cho mỗi học kỳ kéo dài 10 tuần (khoảng 6 tháng).
+- Nếu bạn đăng ký **hai học kỳ** trong một năm học, chi phí sẽ là khoảng 3 400 000 KRW (~6 000 USD) cho cả năm.
+- Các trường khác cũng có mức học phí tương tự, thường dao động từ **1 700 000 KRW đến 1 800 000 KRW** mỗi học kỳ.
+
+> **Lưu ý:** Đây là chi phí **chỉ học tiếng Hàn**. Chi phí sinh hoạt (ký túc xá, ăn uống, giao thông, giải trí) là khoản riêng và thường nằm trong khoảng **800 000 KRW – 1 200 000 KRW mỗi tháng**.","[""knowledge-base\\visas\\D-4-1 Korean Language Study Visa.md"", ""knowledge-base\\schools\\Seoul National University.md""]","[0.6644181609153748, 0.5726845264434814]",0.024677300010807812,32.46834220003802,32.49600729998201,0,0.031746031746031744,3676,575,
+35,original,dense,Học phí lớp tiếng Hàn online mỗi tháng là bao nhiêu?,Lớp online có học phí 1.200.000 VNĐ/tháng.,"Thông tin về học phí lớp tiếng Hàn online không được cung cấp trong tài liệu đã được đưa ra. Nếu bạn cần biết chi phí cụ thể, vui lòng liên hệ trực tiếp với các trung tâm hoặc nhà cung cấp khóa học trực tuyến mà bạn quan tâm.","[""knowledge-base\\visas\\D-4-1 Korean Language Study Visa.md"", ""knowledge-base\\company\\about.md""]","[0.6377673149108887, 0.567222535610199]",0.027616000035777688,28.314629000029527,28.342413500067778,0,0.13333333333333333,3225,293,
+36,original,dense,KSCC hỗ trợ những loại học bổng nào?,"Dữ liệu liệt kê học bổng chính phủ Hàn Quốc (KGSP), học bổng trường đại học, học bổng doanh nghiệp và học bổng tỉnh/thành.","KSCC hỗ trợ các loại học bổng sau:
+
+1. **Học bổng chính phủ Hàn Quốc (KGSP)**
+2. **Học bổng trường đại học** – 30 % đến 100 % học phí
+3. **Học bổng doanh nghiệp** – ví dụ: Samsung, LG, Hyundai
+4. **Học bổng tỉnh thành** – Seoul, Busan, Daegu","[""knowledge-base\\company\\about.md"", ""knowledge-base\\company\\services.md""]","[0.3983345031738281, 0.3818560540676117]",0.019764200085774064,24.149308099993505,24.16965420008637,0,0.5714285714285714,2964,226,
+37,original,dense,Tỷ lệ đậu học bổng được nêu trong trang dịch vụ là bao nhiêu?,Trang dịch vụ ghi tỷ lệ đậu học bổng là 45%.,"Xin lỗi, trong tài liệu được cung cấp không có thông tin nào về tỷ lệ đậu học bổng.","[""knowledge-base\\visas\\D-2 Student Visa.md"", ""knowledge-base\\company\\about.md""]","[0.24652531743049622, 0.24140359461307526]",0.03655740001704544,19.203034100006334,19.239834200008772,0,0.3333333333333333,2315,198,
+38,original,dense,KSCC hỗ trợ gì sau khi học sinh đến Hàn Quốc?,"KSCC hỗ trợ đón sân bay, thủ tục nhập cảnh, đưa đến nơi ở, làm thẻ ngoại kiều, mở tài khoản ngân hàng, đăng ký bảo hiểm y tế, tìm chỗ ở và làm thẻ điện thoại.","KSCC hỗ trợ học sinh sau khi đến Hàn Quốc qua các gói dịch vụ sau:
+
+| Gói dịch vụ | Nội dung hỗ trợ | Chi phí |
+|-------------|-----------------|---------|
+| **Gói đón sân bay** | - Đón tại sân bay Incheon/Gimpo <br> - Hỗ trợ làm thủ tục nhập cảnh <br> - Đưa đến ký túc xá hoặc chỗ ở | 500 000 VNĐ |
+| **Gói hỗ trợ ổn định** | - Làm thẻ ngoại kiều (외국인등록증) <br> - Mở tài khoản ngân hàng <br> - Đăng ký bảo hiểm y tế <br> - Tìm kiếm chỗ ở (ký túc xá, goshiwon, oneroom) <br> - Làm thẻ điện thoại | 2 000 000 VNĐ |
+| **Gói toàn diện** | - Tất cả các dịch vụ trong gói đón sân bay và gói hỗ trợ ổn định <br> - Hướng dẫn đăng ký môn học <br> - Kết nối với sinh viên Việt Nam <br> - Tư vấn thích ứng văn hóa <br> - Hỗ trợ học thuật ban đầu | 3 000 000 VNĐ |
+
+Như vậy, KSCC cung cấp hỗ trợ toàn diện từ lúc đến sân bay cho tới việc ổn định cuộc sống và học tập tại Hàn Quốc.","[""knowledge-base\\company\\about.md"", ""knowledge-base\\company\\services.md""]","[0.66554856300354, 0.648330569267273]",0.027828700025565922,24.62847670004703,24.66640460002236,0,0.33802816901408456,2967,418,
+39,original,dense,Gói đón sân bay có giá bao nhiêu?,Gói đón sân bay có giá 500.000 VNĐ.,"Xin lỗi, trong tài liệu cung cấp hiện không có thông tin về giá gói đón sân bay. Nếu bạn cần biết chi tiết, vui lòng liên hệ trực tiếp với phòng hỗ trợ sinh viên hoặc dịch vụ đón sân bay của trường.","[""knowledge-base\\employees\\Michael Lee.md"", ""knowledge-base\\schools\\Yonsei University.md""]","[0.0958765372633934, 0.09485610574483871]",0.0478127000387758,31.20804669999052,31.267574100056663,0,0.22641509433962262,3789,197,
+40,original,dense,Gói hỗ trợ ổn định cuộc sống tại Hàn Quốc có giá bao nhiêu?,Gói hỗ trợ ổn định có giá 2.000.000 VNĐ.,"Gói hỗ trợ ổn định cuộc sống tại Hàn Quốc có giá **2,000,000 VNĐ**.","[""knowledge-base\\company\\services.md"", ""knowledge-base\\company\\about.md""]","[0.5812373757362366, 0.512407660484314]",0.02369659999385476,22.36096570000518,22.384845399996266,0,0.8148148148148148,2972,218,
+41,original,dense,Gói hỗ trợ toàn diện sau khi đến Hàn Quốc có giá bao nhiêu?,Gói toàn diện có giá 3.000.000 VNĐ.,Gói hỗ trợ toàn diện sau khi đến Hàn Quốc có giá **3 000 000 VNĐ**.,"[""knowledge-base\\company\\services.md"", ""knowledge-base\\schools\\Seoul National University.md""]","[0.5249732732772827, 0.5098110437393188]",0.035557799972593784,28.53481310000643,28.570804100017995,0,0.72,3423,184,
+42,original,dense,KSCC tư vấn những nội dung nào sau khi tốt nghiệp?,"Dịch vụ gồm tư vấn việc làm tại Hàn Quốc, hỗ trợ xin visa làm việc E-7/F-2, kết nối doanh nghiệp Hàn Quốc và tư vấn về việc Nam về Việt Nam.","KSCC cung cấp các dịch vụ tư vấn chuyển tiếp sau khi tốt nghiệp như sau:
+
+| Dịch vụ | Nội dung |
+|---------|----------|
+| **Tư vấn việc làm tại Hàn Quốc** | Hỗ trợ tìm kiếm cơ hội nghề nghiệp, chuẩn bị hồ sơ xin việc, phỏng vấn, và các thủ tục liên quan. |
+| **Hỗ trợ xin visa làm việc** | Tư vấn và hỗ trợ xin visa làm việc (E‑7, F‑2) cho sinh viên đã tốt nghiệp. |
+| **Kết nối với doanh nghiệp Hàn Quốc** | Giới thiệu và kết nối với các công ty Hàn Quốc, giúp sinh viên tiếp cận mạng lưới tuyển dụng. |
+| **Tư vấn về việc Nam về Việt Nam** | Hỗ trợ các thủ tục, thủ lý khi sinh viên muốn trở về Việt Nam sau khi làm việc tại Hàn Quốc. |
+
+**Chi phí**: 1 000 000 VNĐ/gói tư vấn.","[""knowledge-base\\company\\services.md"", ""knowledge-base\\company\\about.md""]","[0.41926470398902893, 0.41175222396850586]",0.04990619991440326,22.654387400019914,22.708593400078826,0,0.3885714285714286,2966,355,
+43,original,dense,Gói tư vấn chuyển tiếp sau tốt nghiệp có giá bao nhiêu?,Gói tư vấn chuyển tiếp sau tốt nghiệp có giá 1.000.000 VNĐ.,"Gói tư vấn chuyển tiếp sau tốt nghiệp có giá **1,000,000 VNĐ**.","[""knowledge-base\\company\\services.md"", ""knowledge-base\\company\\about.md""]","[0.3020866811275482, 0.2602686882019043]",0.035478000063449144,26.04914439993445,26.085119499941356,0,1.0,2968,128,
+44,original,dense,Ưu đãi dành cho nhóm từ 3 người trở lên là gì?,Nhóm từ 3 người trở lên được giảm 20%.,"Xin lỗi, trong tài liệu cung cấp không có thông tin nào về ưu đãi dành cho nhóm từ 3 người trở lên.","[""knowledge-base\\employees\\Sarah Park.md"", ""knowledge-base\\employees\\Nguyen Thi Lan.md""]","[0.2012609839439392, 0.17695418000221252]",0.055981399957090616,28.274724899907596,28.33125899999868,0,0.37500000000000006,3727,150,
+45,original,dense,"Học sinh có điểm trung bình trên 8,0 được ưu đãi gì?","Dữ liệu dịch vụ ghi miễn phí tư vấn cho học sinh có điểm trung bình trên 8,0.","Xin lỗi, trong tài liệu được cung cấp không có thông tin cụ thể nào về những ưu đãi dành cho học sinh có điểm trung bình trên 8,0. Nếu bạn cần biết thêm chi tiết, vui lòng tham khảo trang web tuyển sinh của trường hoặc liên hệ trực tiếp với bộ phận tuyển sinh.","[""knowledge-base\\employees\\Sarah Park.md"", ""knowledge-base\\schools\\Yonsei University.md""]","[0.29655006527900696, 0.2492634356021881]",0.03071359999012202,29.416723600006662,29.448081900016405,0,0.2894736842105263,3822,260,
+46,original,dense,Ai là Giám đốc điều hành của KSCC?,Bà Nguyễn Thị Lan là Giám đốc điều hành (CEO).,Giám đốc điều hành của Korea Study Consultant Center (KSCC) là **Bà Nguyễn Thị Lan**.,"[""knowledge-base\\company\\overview.md"", ""knowledge-base\\employees\\Nguyen Thi Lan.md""]","[0.4832119345664978, 0.4655804932117462]",0.040657600038684905,30.552218300057575,30.593206099933013,0,0.7200000000000001,3824,102,
+47,original,dense,Bà Nguyễn Thị Lan tốt nghiệp MBA ở trường nào?,Bà Nguyễn Thị Lan nhận bằng MBA tại Đại học Yonsei năm 2010.,"Bà Nguyễn Thị Lan tốt nghiệp MBA tại **Đại học Yonsei** (Seoul, Hàn Quốc).","[""knowledge-base\\employees\\Nguyen Thi Lan.md"", ""knowledge-base\\employees\\Michael Lee.md""]","[0.5580853819847107, 0.4803052246570587]",0.029834199929609895,30.489983799983747,30.519983600010164,0,0.6666666666666666,3697,87,
+48,original,dense,Bà Nguyễn Thị Lan có trình độ TOPIK nào?,Hồ sơ ghi bà Nguyễn Thị Lan có TOPIK Level 6.,Bà Nguyễn Thị Lan có trình độ **TOPIK Level 6**.,"[""knowledge-base\\employees\\Nguyen Thi Lan.md"", ""knowledge-base\\employees\\Michael Lee.md""]","[0.6689683198928833, 0.5041202902793884]",0.0330565000185743,26.99859380000271,27.031988900038414,0,0.761904761904762,3697,125,
+49,original,dense,Bà Nguyễn Thị Lan có bao nhiêu năm sống tại Hàn Quốc theo hồ sơ?,"Bà Lan sống tại Hàn Quốc 8 năm, giai đoạn 2008–2016.",Bà Nguyễn Thị Lan đã sống tại Hàn Quốc trong **8 năm** (từ 2008 đến 2016).,"[""knowledge-base\\employees\\Nguyen Thi Lan.md"", ""knowledge-base\\employees\\Alex Kim.md""]","[0.61586594581604, 0.5621757507324219]",0.02721119998022914,28.161846000002697,28.189586899941787,0,0.7142857142857143,3644,113,
+50,original,dense,Email công việc của bà Nguyễn Thị Lan là gì?,Email công việc là lan.nguyen@koreastudyvn.com.,Email công việc của bà Nguyễn Thị Lan là **lan.nguyen@koreastudyvn.com**.,"[""knowledge-base\\employees\\Nguyen Thi Lan.md"", ""knowledge-base\\employees\\Park Min Jae.md""]","[0.6842479705810547, 0.48901477456092834]",0.024524100008420646,29.99995670001954,30.027381299994886,0,0.761904761904762,3855,106,
+51,original,dense,Ai là Phó Giám đốc của KSCC?,"Ông Park Min Jae (박민재), tên tiếng Việt Phạm Minh Tài, là Phó Giám đốc.",Phó Giám đốc của KSCC là **Ông Park Min Jae**.,"[""knowledge-base\\company\\overview.md"", ""knowledge-base\\employees\\Nguyen Thi Lan.md""]","[0.4668314456939697, 0.43674391508102417]",0.025595800019800663,28.6892442998942,28.71579919999931,0,0.64,3824,98,
+52,original,dense,Ông Park Min Jae có bằng tiến sĩ ở trường nào?,Ông có bằng Tiến sĩ Giáo dục học Quốc tế tại Seoul National University năm 2012.,Ông Park Min Jae đã nhận bằng Tiến sĩ (Ph.D.) về Giáo dục học Quốc tế tại **Seoul National University** (Hàn Quốc).,"[""knowledge-base\\employees\\Park Min Jae.md"", ""knowledge-base\\employees\\Sarah Park.md""]","[0.5814772844314575, 0.543639063835144]",0.042583800037391484,13.109721099957824,13.152832299936563,0,0.6666666666666667,3833,142,
+53,original,dense,Ông Park Min Jae phụ trách chuyên môn tư vấn nào?,"Ông chuyên tư vấn chương trình thạc sĩ/tiến sĩ, học bổng KGSP, trường top 10 và các ngành STEM.","Ông Park Min Jae phụ trách chuyên môn tư vấn về:
+
+- **Chương trình Thạc sĩ/Tiến sĩ** (điểm mạnh 80 % khách hàng cao học)
+- **Học bổng chính phủ KGSP** (tỷ lệ đậu 65 %)
+- **Các trường đại học Top 10** (Seoul National, Yonsei, Korea University…)
+- **Ngành STEM** – đặc biệt mạnh về Engineering và Computer Science.","[""knowledge-base\\employees\\Park Min Jae.md"", ""knowledge-base\\employees\\Nguyen Thi Lan.md""]","[0.6762063503265381, 0.5749572515487671]",0.0362133999587968,30.364080600091256,30.40119440003764,0,0.5405405405405406,3857,410,
+54,original,dense,Ông Park Min Jae có thể tư vấn bằng những ngôn ngữ nào theo hồ sơ?,"Ông sử dụng tiếng Hàn bản ngữ, tiếng Việt thành thạo C1, tiếng Anh TOEIC 980 và tiếng Trung HSK 5.","Ông Park Min Jae có thể tư vấn bằng các ngôn ngữ sau:
+
+- Tiếng Hàn (bản ngữ)
+- Tiếng Việt (thành thạo – C1)
+- Tiếng Anh (thành thạo – TOEIC 980)
+- Tiếng Trung (trung cấp – HSK 5)","[""knowledge-base\\employees\\Park Min Jae.md"", ""knowledge-base\\employees\\Sarah Park.md""]","[0.640927791595459, 0.5725895762443542]",0.3557250000303611,34.56232569995336,34.92938780004624,0,0.6545454545454545,3840,209,
+55,original,dense,Email của ông Park Min Jae là gì?,Email là minjae.park@koreastudyvn.com.,Email của ông Park Min Jae là **minjae.park@koreastudyvn.com**.,"[""knowledge-base\\employees\\Park Min Jae.md"", ""knowledge-base\\employees\\Nguyen Thi Lan.md""]","[0.678568959236145, 0.5551744103431702]",0.028124199947342277,29.540234299958684,29.569019200047478,0,0.7058823529411764,3853,178,
+56,original,dense,Alex Kim chuyên tư vấn lĩnh vực nào?,"Alex Kim là tư vấn viên giáo dục Hàn Quốc cấp cao, thuộc Phòng Tư vấn Đại học; chuyên tư vấn chương trình đại học và các trường SKY.","Alex Kim chuyên tư vấn về **du học Hàn Quốc**, đặc biệt là:
+
+- **Chọn trường đại học** (đặc biệt các trường top như Seoul National University, Korea University, Yonsei University – SKY) và ngành học (Business, Engineering, Liberal Arts, v.v.).
+- **Chuẩn bị hồ sơ** (personal statement, thư động cơ, CV, thư giới thiệu, dịch thuật, kiểm tra hồ sơ).
+- **Học bổng** (KGSP, học bổng trường, doanh nghiệp, tỉnh thành).
+- **Thủ tục visa** (D‑2, D‑4, D‑4‑1, D‑4‑7) và hỗ trợ xin visa.
+- **Hỗ trợ sau khi đến Hàn Quốc** (đón sân bay, làm thẻ ngoại kiều, mở tài khoản ngân hàng, tìm chỗ ở, tư vấn thích ứng văn hoá, hỗ trợ học tập).","[""knowledge-base\\employees\\Alex Kim.md"", ""knowledge-base\\company\\services.md""]","[0.6591988801956177, 0.5219606757164001]",0.07171520008705556,29.198745100060478,29.272865399951115,0,0.22972972972972971,3623,270,
+57,original,dense,Alex Kim có bằng thạc sĩ ở trường nào?,Alex Kim có bằng Thạc sĩ Giáo dục Quốc tế tại Seoul National University năm 2015.,Alex Kim có bằng thạc sĩ Giáo dục Quốc tế (Master of International Education) từ **Seoul National University** (2015).,"[""knowledge-base\\employees\\Alex Kim.md"", ""knowledge-base\\schools\\Korea University.md""]","[0.6016097068786621, 0.4943893551826477]",0.040424900013022125,26.426874400000088,26.469778100028634,0,0.7999999999999999,3685,124,
+58,original,dense,Alex Kim có chứng chỉ TOPIK và IELTS nào?,Hồ sơ ghi Alex Kim có TOPIK Level 6 và IELTS 7.5.,Alex Kim có chứng chỉ TOPIK **Level 6** và chứng chỉ IELTS **7.5**.,"[""knowledge-base\\employees\\Alex Kim.md"", ""knowledge-base\\employees\\Sarah Park.md""]","[0.5706537961959839, 0.40128278732299805]",0.027127300039865077,444.5511819999665,444.5801133000059,0,0.7407407407407408,3611,105,

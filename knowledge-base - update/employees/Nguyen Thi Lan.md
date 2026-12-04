@@ -139,3 +139,19 @@
 
 *"Thành công của Korea Study Consultant Center không chỉ được đo bằng số lượng học sinh mà còn bằng số phận được thay đổi tích cực."*  
 **- Bà Nguyễn Thị Lan, CEO**
+
+## Quản Lý Và Đánh Giá Hồ Sơ Du Học
+
+Nguyễn Thị Lan phụ trách định hướng tư vấn tổng thể và giám sát chất lượng hồ sơ học sinh.
+
+Các công việc hỗ trợ:
+- Đánh giá tổng thể học lực, tài chính và mục tiêu du học.
+- Xem xét các hồ sơ có điều kiện đặc biệt.
+- Định hướng lựa chọn chương trình học phù hợp.
+- Phối hợp với các phòng ban để xử lý vấn đề phát sinh.
+- Tiếp nhận phản hồi và khiếu nại từ học sinh, phụ huynh.
+
+Tình huống minh họa:
+Một học sinh có kết quả học tập tốt nhưng hồ sơ tài chính chưa rõ ràng. Nguyễn Thị Lan sẽ phối hợp với bộ phận visa để xác định những thông tin cần bổ sung trước khi tiếp tục quy trình đăng ký.
+
+Đây là tình huống mô phỏng phục vụ hệ thống tư vấn.

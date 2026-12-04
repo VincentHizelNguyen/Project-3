@@ -161,3 +161,21 @@ Korea Study Consultant Center cung cấp dịch vụ tư vấn du học Hàn Qu�
 **Facebook**: Korea Study Consultant Center Vietnam  
 
 **Tư vấn miễn phí 24/7** - Đăng ký ngay hôm nay!
+
+## Quy Trình Theo Dõi Hồ Sơ Học Sinh
+
+Sau khi học sinh đăng ký sử dụng dịch vụ, quy trình theo dõi hồ sơ được mô phỏng như sau:
+
+1. Tạo hồ sơ học sinh và ghi nhận thông tin cá nhân.
+2. Phân loại hồ sơ theo chương trình đăng ký: học tiếng Hàn, đại học hoặc sau đại học.
+3. Giao hồ sơ cho tư vấn viên phụ trách.
+4. Cập nhật trạng thái chuẩn bị giấy tờ và tiến độ đăng ký.
+5. Thông báo cho học sinh khi có yêu cầu bổ sung hoặc thay đổi.
+
+Các trạng thái hồ sơ minh họa gồm:
+- Chờ tiếp nhận.
+- Đang đánh giá.
+- Đang chuẩn bị hồ sơ.
+- Đã nộp hồ sơ.
+- Chờ kết quả.
+- Hoàn tất.

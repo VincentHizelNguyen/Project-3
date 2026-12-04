@@ -209,3 +209,16 @@
 ### Student Services
 - **Health Center:** On-campus medical services
 - **Counseling Center:** Mental health
+
+## Hướng Dẫn Lựa Chọn Chương Trình Và Hỗ Trợ Sinh Viên
+
+Học sinh quan tâm đến Ewha Womans University nên tìm hiểu chương trình đào tạo, môi trường học tập và các dịch vụ dành cho sinh viên quốc tế.
+
+Các nội dung cần xem xét:
+- Ngành học và bậc học mong muốn.
+- Ngôn ngữ giảng dạy.
+- Yêu cầu ngoại ngữ và hồ sơ đầu vào.
+- Chương trình học bổng dành cho sinh viên quốc tế.
+- Thông tin ký túc xá và hỗ trợ đời sống sinh viên.
+
+Ứng viên nên kiểm tra thông tin mới nhất trên website chính thức của trường trước khi đăng ký.

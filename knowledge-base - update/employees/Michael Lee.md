@@ -156,3 +156,19 @@
 💬 **Zalo**: 0901-234-570  
 📱 **Emergency line**: 0912-345-678 (24/7)  
 🕒 **Working hours**: Thứ 2-6 (8:00-18:00), Thứ 7 (8:00-15:00)
+
+## Quy Trình Kiểm Tra Hồ Sơ Và Hỗ Trợ Visa
+
+Michael Lee phụ trách hỗ trợ kiểm tra tính đầy đủ và nhất quán của hồ sơ du học.
+
+Các công việc hỗ trợ:
+- Kiểm tra thông tin cá nhân trên hộ chiếu và giấy tờ học tập.
+- Rà soát giấy tờ chứng minh tài chính.
+- Phân loại giấy tờ theo từng nhóm hồ sơ.
+- Ghi nhận tài liệu còn thiếu và thông báo cho học sinh.
+- Theo dõi tiến độ chuẩn bị hồ sơ.
+
+Tình huống minh họa:
+Học sinh đã có giấy nhập học nhưng thông tin họ tên trên một số giấy tờ chưa thống nhất. Michael sẽ ghi nhận điểm không khớp, yêu cầu kiểm tra lại giấy tờ gốc và hướng dẫn học sinh xử lý trước khi nộp hồ sơ.
+
+Các tình huống trên là mô phỏng nghiệp vụ nội bộ.

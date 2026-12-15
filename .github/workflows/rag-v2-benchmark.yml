@@ -16,7 +16,8 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 concurrency:
   group: rag-v2-benchmark
@@ -114,12 +115,15 @@ jobs:
           PY
 
       - name: Run benchmark in batches of 10
+        id: benchmark
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MAX_QUESTIONS: ${{ inputs.max_questions }}
           TOKENIZERS_PARALLELISM: "false"
+          GROQ_MAX_WAIT_SECONDS: "14400"
+          GROQ_QUOTA_POLL_SECONDS: "30"
         run: |
-          set -euo pipefail
+          set -uo pipefail
           start=1
           while [ "$start" -le "$MAX_QUESTIONS" ]; do
             limit=10
@@ -129,8 +133,43 @@ jobs:
             fi
             echo "===== Benchmark batch: questions $start to $((start + limit - 1)) ====="
             python -m evaluation.run_rag_v2_benchmark --start "$start" --limit "$limit"
+            code=$?
+            if [ "$code" -eq 75 ]; then
+              echo "quota_deferred=true" >> "$GITHUB_OUTPUT"
+              exit 75
+            elif [ "$code" -ne 0 ]; then
+              exit "$code"
+            fi
             start=$((start + limit))
           done
+
+      - name: Queue continuation after quota wait budget
+        if: always() && steps.benchmark.outputs.quota_deferred == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "rag-v2-benchmark.yml",
+              ref: "feature/rag-architecture-v2",
+              inputs: { max_questions: "${{ inputs.max_questions }}" }
+            });
+            core.info("Queued continuation; concurrency holds it until this run finishes.");
+
+      - name: Commit benchmark results to feature branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evaluation/results/rag_v2/*.csv 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No benchmark CSV changes to commit."
+            exit 0
+          fi
+          git commit -m "Save RAG V2 benchmark checkpoint"
+          git push origin HEAD:feature/rag-architecture-v2
 
       - name: Save benchmark checkpoints and model cache
         if: always()

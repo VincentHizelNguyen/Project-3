@@ -9,6 +9,7 @@ Successful question IDs are saved after each answer and skipped on reruns.
 If an API/network error occurs, the run stops safely; rerun the same command.
 """
 import argparse
+from datetime import datetime, timedelta, timezone
 import json
 import math
 import os
@@ -294,7 +295,13 @@ def main():
                 print("Completed rows are saved. Fix quota/network issue and rerun the SAME command; successful IDs will be skipped.")
                 save_summary()
                 if isinstance(exc, QuotaWaitExceeded):
-                    print("Quota wait budget reached. Workflow will queue a continuation; successful IDs remain checkpointed.")
+                    delay = exc.retry_after_seconds
+                    # If the provider did not expose a reset time, retry on the next hourly schedule.
+                    resume_in = max(3600, float(delay or 0) + 60)
+                    resume_at = datetime.now(timezone.utc) + timedelta(seconds=resume_in)
+                    marker = RESULTS / ".resume_after"
+                    marker.write_text(resume_at.isoformat(), encoding="utf-8")
+                    print(f"Quota wait budget reached. Checkpoint saved; scheduled workflow will resume after {resume_at.isoformat()}.")
                     return 75
                 return 1
 

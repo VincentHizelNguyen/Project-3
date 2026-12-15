@@ -5,7 +5,7 @@ from .config import settings
 
 
 def tokenize(text):
-    return re.findall(r"[^\\W_]+", text.casefold(), flags=re.UNICODE)
+    return re.findall(r"[^\W_]+", text.casefold(), flags=re.UNICODE)
 
 
 class _RerankedRetriever:
@@ -31,14 +31,14 @@ class _RerankedRetriever:
     def rewrite_queries(self, question, history, client):
         if not history:
             return [question]
-        transcript = "\\n".join(
+        transcript = "\n".join(
             f"{item['role']}: {item['content']}" for item in history[-8:]
         )
         prompt = (
             "Rewrite the latest question as a standalone search query using "
             "conversation context to resolve references. Preserve all intents. "
-            "Return one query only; do not answer.\\n"
-            + transcript + "\\nLatest question: " + question
+            "Return one query only; do not answer.\n"
+            + transcript + "\nLatest question: " + question
         )
         try:
             response = client.chat.completions.create(

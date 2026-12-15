@@ -11,7 +11,7 @@ from rag.config import settings
 
 
 def _tokens(text):
-    return re.findall(r"[^\\W_]+", str(text or "").casefold(), flags=re.UNICODE)
+    return re.findall(r"[^\W_]+", str(text or "").casefold(), flags=re.UNICODE)
 
 
 def rouge_l_f1(prediction, reference):
@@ -65,17 +65,17 @@ def judge_rag_quality(client, question, reference, answer, contexts):
     )
     prompt = (
         "You are a strict evaluator for a Vietnamese RAG system. "
-        "Evaluate only the supplied data.\\n"
+        "Evaluate only the supplied data.\n"
         "Return exactly one valid JSON object, without markdown or explanation. "
         "It must contain four numeric keys from 0 to 1: "
-        "context_precision, context_recall, faithfulness, answer_relevancy.\\n"
+        "context_precision, context_recall, faithfulness, answer_relevancy.\n"
         "Definitions: context_precision measures useful retrieved contexts; "
         "context_recall measures coverage of information needed by the reference; "
         "faithfulness measures whether answer claims are supported by contexts; "
-        "answer_relevancy measures whether the answer addresses the question.\\n"
+        "answer_relevancy measures whether the answer addresses the question.\n"
         "If contexts are empty, context_precision, context_recall and "
-        "faithfulness must be 0.\\n"
-        "Evaluation data:\\n" + json.dumps(payload, ensure_ascii=False)
+        "faithfulness must be 0.\n"
+        "Evaluation data:\n" + json.dumps(payload, ensure_ascii=False)
     )
 
     response = client.chat.completions.create(
@@ -91,9 +91,8 @@ def judge_rag_quality(client, question, reference, answer, contexts):
     if not raw:
         raise ValueError("LLM judge returned an empty response")
 
-    # Accept plain JSON, fenced JSON, or a JSON object surrounded by text.
     candidate = re.sub(
-        r"^\`\`\`(?:json)?\\s*|\\s*\`\`\`$",
+        r"^\x60{3}(?:json)?\s*|\s*\x60{3}$",
         "",
         raw,
         flags=re.IGNORECASE,

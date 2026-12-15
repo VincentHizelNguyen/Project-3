@@ -1,0 +1,90 @@
+name: RAG V2 benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_questions:
+        description: "How many questions to process (1-200)"
+        required: true
+        default: "200"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rag-v2-benchmark
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Check out V2 branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/rag-architecture-v2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-rag.txt
+
+      - name: Restore benchmark checkpoints and model cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            evaluation/results/rag_v2
+            ~/.cache/huggingface/hub
+          key: rag-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            rag-v2-
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-rag.txt
+
+      - name: Validate inputs and API key
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MAX_QUESTIONS: ${{ inputs.max_questions }}
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "::error::Missing GROQ_API_KEY. Add it in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          if ! [[ "$MAX_QUESTIONS" =~ ^[0-9]+$ ]] || [ "$MAX_QUESTIONS" -lt 1 ] || [ "$MAX_QUESTIONS" -gt 200 ]; then
+            echo "::error::max_questions must be an integer from 1 to 200."
+            exit 1
+          fi
+
+      - name: Run benchmark in batches of 10
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MAX_QUESTIONS: ${{ inputs.max_questions }}
+          TOKENIZERS_PARALLELISM: "false"
+        run: |
+          start=1
+          while [ "$start" -le "$MAX_QUESTIONS" ]; do
+            limit=10
+            remaining=$((MAX_QUESTIONS - start + 1))
+            if [ "$remaining" -lt "$limit" ]; then
+              limit="$remaining"
+            fi
+            echo "===== Benchmark batch: questions $start to $((start + limit - 1)) ====="
+            python -m evaluation.run_rag_v2_benchmark --start "$start" --limit "$limit"
+            start=$((start + limit))
+          done
+
+      - name: Upload CSV results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rag-v2-benchmark-results
+          path: evaluation/results/rag_v2/
+          if-no-files-found: warn
+          retention-days: 30

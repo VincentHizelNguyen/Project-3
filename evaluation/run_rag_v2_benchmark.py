@@ -10,6 +10,7 @@ If an API/network error occurs, the run stops safely; rerun the same command.
 """
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -38,6 +39,10 @@ KB_PATHS = {
     "updated": ROOT / "knowledge-base - update",
 }
 CONFIGS = [(kb, method) for kb in ("original", "updated") for method in ("dense", "hybrid")]
+METRIC_COLUMNS = (
+    "token_f1", "rouge_l", "bert_score_f1",
+    "context_precision", "context_recall", "faithfulness", "answer_relevancy",
+)
 RESULT_COLUMNS = [
     "id", "kb", "method", "question", "reference_answer", "generated_answer",
     "retrieved_sources", "retrieved_contexts", "retrieval_seconds", "generation_seconds",
@@ -89,14 +94,34 @@ def read_existing(path):
     return data[RESULT_COLUMNS]
 
 
+
+def is_complete_result(row):
+    """A question is checkpointed only when every required metric is valid."""
+    if str(row.get("error") or "").strip():
+        return False
+    if str(row.get("evaluation_error") or "").strip():
+        return False
+    for column in METRIC_COLUMNS:
+        value = row.get(column)
+        if pd.isna(value):
+            return False
+        try:
+            if not math.isfinite(float(value)):
+                return False
+        except (TypeError, ValueError):
+            return False
+    return True
+
+
 def save_summary():
     summaries = []
     for kb, method in CONFIGS:
         data = read_existing(output_path(kb, method))
         if data.empty:
             continue
-        # Only successful rows contribute to metrics.
-        valid = data[data["error"].fillna("").astype(str).eq("")]
+        # Only fully evaluated rows contribute to summaries. A failed or missing
+        # metric means the question is incomplete and must not affect averages.
+        valid = data[data.apply(is_complete_result, axis=1)]
         if valid.empty:
             continue
         metric_columns = (
@@ -187,9 +212,9 @@ def main():
         path = output_path(kb, method)
         existing = read_existing(path)
         done_ids = set(
-            existing.loc[existing["error"].fillna("").astype(str).eq(""), "id"].astype(str)
+            existing.loc[existing.apply(is_complete_result, axis=1), "id"].astype(str)
         ) if not existing.empty else set()
-        print(f"\n[{kb}/{method}] {len(done_ids)} successful questions already saved.")
+        print(f"\\n[{kb}/{method}] {len(done_ids)} fully evaluated questions already saved.")
         for batch_position, (_, row) in enumerate(batch.iterrows(), 1):
             question_id = str(row["Thứ tự"])
             if question_id in done_ids:
@@ -247,9 +272,15 @@ def main():
                         f"[{kb}/{method}] WARNING: LLM quality judge failed: "
                         f"{record['evaluation_error']}"
                     )
+                # Replace any prior incomplete/duplicate checkpoint row for this ID.
+                # It becomes skippable only if every metric is now valid.
+                existing = existing[existing["id"].astype(str) != question_id]
                 existing = pd.concat([existing, pd.DataFrame([record])], ignore_index=True)
                 existing.to_csv(path, index=False, encoding="utf-8-sig")
-                done_ids.add(question_id)
+                if is_complete_result(record):
+                    done_ids.add(question_id)
+                else:
+                    done_ids.discard(question_id)
                 print(
                     f"[{kb}/{method}] {batch_position}/{len(batch)} ID={question_id} "
                     f"F1={record['token_f1']:.3f} total={record['total_seconds']:.1f}s"

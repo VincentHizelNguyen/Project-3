@@ -1,0 +1,20 @@
+name: Run RAG V2 benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_questions:
+        description: "How many questions to process (1-200)"
+        required: true
+        default: "200"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  run-v2-benchmark:
+    uses: VincentHizelNguyen/Project-3/.github/workflows/rag-v2-benchmark.yml@feature/rag-architecture-v2
+    with:
+      max_questions: ${{ inputs.max_questions }}
+    secrets: inherit

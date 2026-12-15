@@ -33,7 +33,7 @@ Project-3/
 ├── requirements.txt                   # Existing V1 dependencies
 ├── requirements-rag.txt               # V2 dependencies
 ├── .env.example
-├── .env.rag.example
+├── .env.rag.example.template          # Safe template; copy locally to .env.rag.example
 ├── bo_200_cau_hoi_va_tra_loi_du_hoc_Han_Quoc.xlsx
 ├── knowledge-base/                    # Original knowledge base
 ├── knowledge-base - update/            # Updated knowledge base
@@ -90,14 +90,14 @@ pip install -r requirements-rag.txt
 
 ### 4. Configure environment variables
 
-Copy the example file and edit the local `.env` file:
+Create the local V2 environment file from the tracked safe template:
 
 ```powershell
-Copy-Item .env.rag.example .env
-notepad .env
+Copy-Item .env.rag.example.template .env.rag.example
+notepad .env.rag.example
 ```
 
-Set your own `GROQ_API_KEY` in `.env`. Never commit the real key. The example file contains placeholders only.
+Set your own `GROQ_API_KEY` in `.env.rag.example`. V2 loads its configuration from this file. The real `.env.rag.example` is intentionally git-ignored and must stay local; never commit the real key. GitHub Actions continues to receive `GROQ_API_KEY` from the repository Actions secret, not from an environment file.
 
 ## Run the chatbot
 
@@ -202,6 +202,6 @@ Do not use any single metric as proof that one configuration is better. Compare 
 
 - V2 is a separate implementation and evaluation track. Do not remove or replace `app_groq_dense.py` or `app_groq_hybrid.py`.
 - Original and updated knowledge bases are indexed separately.
-- Keep the real `.env` file private; do not upload API keys to GitHub.
+- Keep the real `.env.rag.example` file private; it is git-ignored. Do not upload API keys to GitHub.
 - Full evaluation of 200 questions across four configurations can require up to 800 Groq generation calls. Check model limits and account usage before running large batches.
 - University admissions, tuition, visa rules, fees, and immigration requirements may change. Verify important decisions with official sources.

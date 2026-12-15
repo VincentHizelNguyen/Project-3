@@ -33,7 +33,7 @@ reranker = CrossEncoder(settings.reranker_model)
 
 RESOURCES = {}
 for kb_label, kb_path in KB_PATHS.items():
-    print(f"\\nPreparing {kb_label} KB: {kb_path}")
+    print(f"\nPreparing {kb_label} KB: {kb_path}")
     documents = load_documents(kb_path)
     chunks = chunk_documents(
         documents, settings.chunk_size, settings.chunk_overlap

@@ -1,11 +1,12 @@
-"""Run the four V2 configurations: Dense/Hybrid x Original/Updated KB.
+"""Resumable four-way RAG V2 benchmark.
 
-The workbook provides reference answers but no gold source labels. This script
-therefore reports answer Exact Match/Token F1 and timing, not Recall/MRR/nDCG.
-Run a small smoke evaluation first:
-    python -m evaluation.run_rag_v2_benchmark --limit 3
-Full run (up to 800 Groq generations):
-    python -m evaluation.run_rag_v2_benchmark --limit 0
+Run one batch:
+  python -m evaluation.run_rag_v2_benchmark --start 1 --limit 50
+Then:
+  --start 51 --limit 50, --start 101 --limit 50, --start 151 --limit 50
+
+Successful question IDs are saved after each answer and skipped on reruns.
+If an API/network error occurs, the run stops safely; rerun the same command.
 """
 import argparse
 import json
@@ -34,16 +35,20 @@ KB_PATHS = {
     "original": ROOT / "knowledge-base",
     "updated": ROOT / "knowledge-base - update",
 }
+CONFIGS = [(kb, method) for kb in ("original", "updated") for method in ("dense", "hybrid")]
+RESULT_COLUMNS = [
+    "id", "kb", "method", "question", "reference_answer", "generated_answer",
+    "retrieved_sources", "retrieval_seconds", "generation_seconds",
+    "total_seconds", "exact_match", "token_f1", "error",
+]
 
 
 def tokens(value):
-    return re.findall(r"[^\W_]+", str(value or "").casefold(), flags=re.UNICODE)
+    return re.findall(r"[^\\W_]+", str(value or "").casefold(), flags=re.UNICODE)
 
 
 def normalize(value):
-    return re.sub(
-        r"\s+", " ", unicodedata.normalize("NFKC", str(value or "")).casefold()
-    ).strip()
+    return re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(value or "")).casefold()).strip()
 
 
 def exact_match(prediction, reference):
@@ -65,13 +70,54 @@ def token_f1(prediction, reference):
     return 2 * precision * recall / (precision + recall)
 
 
+def output_path(kb, method):
+    return RESULTS / f"{method}_{kb}.csv"
+
+
+def read_existing(path):
+    if not path.exists():
+        return pd.DataFrame(columns=RESULT_COLUMNS)
+    try:
+        return pd.read_csv(path, encoding="utf-8-sig")
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame(columns=RESULT_COLUMNS)
+
+
+def save_summary():
+    summaries = []
+    for kb, method in CONFIGS:
+        data = read_existing(output_path(kb, method))
+        if data.empty:
+            continue
+        # Only successful rows contribute to metrics.
+        valid = data[data["error"].fillna("").astype(str).eq("")]
+        if valid.empty:
+            continue
+        for col in ("exact_match", "token_f1", "retrieval_seconds", "generation_seconds", "total_seconds"):
+            valid[col] = pd.to_numeric(valid[col], errors="coerce")
+        summaries.append({
+            "kb": kb,
+            "method": method,
+            "questions": int(valid["id"].nunique()),
+            "exact_match_rate": valid["exact_match"].mean(),
+            "token_f1": valid["token_f1"].mean(),
+            "retrieval_seconds_avg": valid["retrieval_seconds"].mean(),
+            "generation_seconds_avg": valid["generation_seconds"].mean(),
+            "total_seconds_avg": valid["total_seconds"].mean(),
+        })
+    if summaries:
+        pd.DataFrame(summaries).to_csv(RESULTS / "summary.csv", index=False, encoding="utf-8-sig")
+        print("\nCurrent cumulative summary:")
+        print(pd.DataFrame(summaries).to_string(index=False))
+
+
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--limit", type=int, default=3,
-                        help="Number of questions; 0 means all.")
+    parser = argparse.ArgumentParser(description="Resumable RAG V2 four-way benchmark")
+    parser.add_argument("--start", type=int, default=1, help="1-based question position in workbook")
+    parser.add_argument("--limit", type=int, default=50, help="Questions in this batch; 0 means through the end")
     args = parser.parse_args()
-    if args.limit < 0:
-        raise ValueError("--limit must be >= 0")
+    if args.start < 1 or args.limit < 0:
+        parser.error("--start must be >= 1 and --limit must be >= 0")
     if not os.getenv("GROQ_API_KEY"):
         raise RuntimeError("GROQ_API_KEY missing from project .env")
     if not DATASET.exists():
@@ -81,54 +127,64 @@ def main():
     required = ["Thứ tự", "Câu hỏi", "Câu trả lời"]
     if not all(column in frame.columns for column in required):
         raise ValueError(f"Workbook must contain columns: {required}")
-    frame = frame[required].dropna().copy()
+    frame = frame[required].dropna().reset_index(drop=True)
+    batch = frame.iloc[args.start - 1:]
     if args.limit:
-        frame = frame.head(args.limit)
-    RESULTS.mkdir(parents=True, exist_ok=True)
+        batch = batch.head(args.limit)
+    if batch.empty:
+        print("No questions in the requested range.")
+        return
 
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    print(f"Batch: workbook rows {args.start}–{args.start + len(batch) - 1} ({len(batch)} questions)")
     client = Groq(api_key=os.environ["GROQ_API_KEY"])
+    print("Loading shared embedding and reranker models...")
     embedder = SentenceTransformer(settings.embedding_model)
     reranker = CrossEncoder(settings.reranker_model)
     resources = {}
 
-    # Build each KB once. Dense and Hybrid share the same Chroma collection.
-    for key, path in KB_PATHS.items():
+    for kb, path in KB_PATHS.items():
         docs = load_documents(path)
         chunks = chunk_documents(docs, settings.chunk_size, settings.chunk_overlap)
         store = VectorStore(
-            collection_name=f"korea-study-v2-{key}",
+            collection_name=f"korea-study-v2-{kb}",
             persist_dir=settings.persist_dir,
             embedder=embedder,
         )
         store.index_chunks(chunks)
-        resources[key] = {
+        resources[kb] = {
             "dense": DenseRetriever(store, chunks, reranker=reranker),
             "hybrid": HybridRetriever(store, chunks, reranker=reranker),
         }
-        print(f"{key}: {len(docs)} docs, {len(chunks)} chunks")
+        print(f"{kb}: {len(docs)} documents, {len(chunks)} chunks")
 
-    summary = []
-    for kb_key in ("original", "updated"):
-        for method in ("dense", "hybrid"):
-            retriever = resources[kb_key][method]
-            output = RESULTS / f"{method}_{kb_key}.csv"
-            rows = []
-            for position, (_, row) in enumerate(frame.iterrows(), 1):
-                question = str(row["Câu hỏi"])
-                reference = str(row["Câu trả lời"])
-                start = time.perf_counter()
-                retrieval_start = time.perf_counter()
+    for kb, method in CONFIGS:
+        retriever = resources[kb][method]
+        path = output_path(kb, method)
+        existing = read_existing(path)
+        done_ids = set(
+            existing.loc[existing["error"].fillna("").astype(str).eq(""), "id"].astype(str)
+        ) if not existing.empty else set()
+        print(f"\n[{kb}/{method}] {len(done_ids)} successful questions already saved.")
+        for batch_position, (_, row) in enumerate(batch.iterrows(), 1):
+            question_id = str(row["Thứ tự"])
+            if question_id in done_ids:
+                print(f"[{kb}/{method}] skip ID {question_id} (already completed)")
+                continue
+
+            question = str(row["Câu hỏi"])
+            reference = str(row["Câu trả lời"])
+            started = time.perf_counter()
+            try:
+                retrieval_started = time.perf_counter()
                 hits = retriever.retrieve_and_rerank([question])
-                retrieval_seconds = time.perf_counter() - retrieval_start
-                generation_start = time.perf_counter()
+                retrieval_seconds = time.perf_counter() - retrieval_started
+                generation_started = time.perf_counter()
                 generated = generate_answer(client, question, hits)
-                generation_seconds = time.perf_counter() - generation_start
-                rows.append({
-                    "id": row["Thứ tự"],
-                    "kb": kb_key,
-                    "method": method,
-                    "question": question,
-                    "reference_answer": reference,
+                generation_seconds = time.perf_counter() - generation_started
+                record = {
+                    "id": row["Thứ tự"], "kb": kb, "method": method,
+                    "question": question, "reference_answer": reference,
                     "generated_answer": generated,
                     "retrieved_sources": json.dumps(
                         [h.get("metadata", {}).get("source", "") for h in hits],
@@ -136,35 +192,27 @@ def main():
                     ),
                     "retrieval_seconds": retrieval_seconds,
                     "generation_seconds": generation_seconds,
-                    "total_seconds": time.perf_counter() - start,
+                    "total_seconds": time.perf_counter() - started,
                     "exact_match": exact_match(generated, reference),
                     "token_f1": token_f1(generated, reference),
                     "error": "",
-                })
+                }
+                existing = pd.concat([existing, pd.DataFrame([record])], ignore_index=True)
+                existing.to_csv(path, index=False, encoding="utf-8-sig")
+                done_ids.add(question_id)
                 print(
-                    f"[{kb_key}/{method}] {position}/{len(frame)} "
-                    f"F1={rows[-1]['token_f1']:.3f} "
-                    f"retrieval={retrieval_seconds:.2f}s"
+                    f"[{kb}/{method}] {batch_position}/{len(batch)} ID={question_id} "
+                    f"F1={record['token_f1']:.3f} total={record['total_seconds']:.1f}s"
                 )
-                pd.DataFrame(rows).to_csv(
-                    output, index=False, encoding="utf-8-sig"
-                )
-            valid = pd.DataFrame(rows)
-            summary.append({
-                "kb": kb_key,
-                "method": method,
-                "questions": len(valid),
-                "exact_match_rate": valid["exact_match"].mean(),
-                "token_f1": valid["token_f1"].mean(),
-                "retrieval_seconds_avg": valid["retrieval_seconds"].mean(),
-                "generation_seconds_avg": valid["generation_seconds"].mean(),
-                "total_seconds_avg": valid["total_seconds"].mean(),
-            })
+                save_summary()
+            except Exception as exc:
+                print(f"\nSTOPPED at [{kb}/{method}] question ID {question_id}: {type(exc).__name__}: {exc}")
+                print("Completed rows are saved. Fix quota/network issue and rerun the SAME command; successful IDs will be skipped.")
+                save_summary()
+                return
 
-    summary_path = RESULTS / "summary.csv"
-    pd.DataFrame(summary).to_csv(summary_path, index=False, encoding="utf-8-sig")
-    print(pd.DataFrame(summary).to_string(index=False))
-    print(f"Saved benchmark: {summary_path}")
+    save_summary()
+    print(f"\nBatch finished. CSV results: {RESULTS}")
 
 
 if __name__ == "__main__":

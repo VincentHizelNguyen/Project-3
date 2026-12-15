@@ -129,8 +129,10 @@ class RotatingGroqClient:
                 response = self._clients[index].chat.completions.create(
                     *args, **kwargs
                 )
+                # Stay on this key until it is quota-limited. This preserves
+                # the requested ordered policy instead of round-robin per call.
                 with self._lock:
-                    self._cursor = (index + 1) % self.key_count
+                    self._cursor = index
                 print(
                     f"[quota] Groq request succeeded using configured key "
                     f"{index + 1}/{self.key_count}.",
@@ -142,6 +144,10 @@ class RotatingGroqClient:
                 if not is_quota:
                     raise
                 quota_errors.append((index, reset_after, message))
+                # Advance immediately after a quota response; the next key in
+                # the configured order handles this same request.
+                with self._lock:
+                    self._cursor = (index + 1) % self.key_count
                 print(
                     f"[quota] Configured key {index + 1}/{self.key_count} "
                     "is quota-limited; trying the next key.",

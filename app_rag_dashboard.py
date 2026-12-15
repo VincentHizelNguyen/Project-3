@@ -20,6 +20,12 @@ CONFIGS = [
 METRICS = {
     "exact_match_rate": "Exact Match",
     "token_f1": "Token F1",
+    "rouge_l": "ROUGE-L F1",
+    "bert_score_f1": "BERTScore F1",
+    "context_precision": "Context Precision (LLM judge)",
+    "context_recall": "Context Recall (LLM judge)",
+    "faithfulness": "Faithfulness (LLM judge)",
+    "answer_relevancy": "Answer Relevancy (LLM judge)",
     "retrieval_seconds_avg": "Thời gian truy xuất (giây)",
     "generation_seconds_avg": "Thời gian sinh câu trả lời (giây)",
     "total_seconds_avg": "Tổng thời gian (giây)",
@@ -54,6 +60,12 @@ def load_results():
                 questions=("question", "count"),
                 exact_match_rate=("exact_match", "mean"),
                 token_f1=("token_f1", "mean"),
+                rouge_l=("rouge_l", "mean"),
+                bert_score_f1=("bert_score_f1", "mean"),
+                context_precision=("context_precision", "mean"),
+                context_recall=("context_recall", "mean"),
+                faithfulness=("faithfulness", "mean"),
+                answer_relevancy=("answer_relevancy", "mean"),
                 retrieval_seconds_avg=("retrieval_seconds", "mean"),
                 generation_seconds_avg=("generation_seconds", "mean"),
                 total_seconds_avg=("total_seconds", "mean"),
@@ -120,13 +132,22 @@ for metric in ("Thời gian truy xuất (giây)", "Thời gian sinh câu trả l
 st.dataframe(pretty, use_container_width=True, hide_index=True)
 
 st.subheader("2. So sánh chất lượng câu trả lời")
-quality_metrics = [m for m in ("exact_match_rate", "token_f1") if m in summary.columns]
-if quality_metrics:
-    quality = summary.set_index("config")[quality_metrics].rename(
-        columns={"exact_match_rate": "Exact Match", "token_f1": "Token F1"}
-    )
-    st.bar_chart(quality, y=list(quality.columns), use_container_width=True)
-    st.caption("Exact Match và Token F1 được tính bằng so khớp từ vựng với câu trả lời chuẩn; không thay thế đánh giá ngữ nghĩa của con người.")
+quality_groups = [
+    ("2.1. So sánh với đáp án tham chiếu",
+     ("exact_match_rate", "token_f1", "rouge_l", "bert_score_f1")),
+    ("2.2. Chất lượng RAG (LLM judge)",
+     ("context_precision", "context_recall", "faithfulness", "answer_relevancy")),
+]
+for heading, candidates in quality_groups:
+    available = [m for m in candidates if m in summary.columns]
+    if available:
+        st.markdown(f"**{heading}**")
+        quality = summary.set_index("config")[available].rename(columns=METRICS)
+        st.bar_chart(quality, y=list(quality.columns), use_container_width=True)
+st.caption(
+    "Nhóm đầu so sánh câu trả lời với đáp án tham chiếu. Nhóm LLM judge là điểm đánh giá tự động, "
+    "không phải đánh giá thủ công hay RAGAS chính thức. Giá trị thiếu được để trống."
+)
 
 st.subheader("3. So sánh tốc độ")
 latency_metrics = [m for m in ("retrieval_seconds_avg", "generation_seconds_avg", "total_seconds_avg") if m in summary.columns]
@@ -170,7 +191,12 @@ if not details.empty:
         selected_id = st.selectbox("Chọn mã câu hỏi để xem chi tiết", ["Tất cả"] + ids)
         if selected_id != "Tất cả":
             view = view[view["id"].astype(str) == selected_id]
-    cols = [c for c in ("id", "config", "question", "exact_match", "token_f1", "retrieval_seconds", "generation_seconds") if c in view.columns]
+    cols = [c for c in (
+        "id", "config", "question", "exact_match", "token_f1", "rouge_l",
+        "bert_score_f1", "context_precision", "context_recall", "faithfulness",
+        "answer_relevancy", "retrieval_seconds", "generation_seconds",
+        "evaluation_error",
+    ) if c in view.columns]
     st.dataframe(view[cols], use_container_width=True, hide_index=True)
     if len(view) == 1:
         row = view.iloc[0]

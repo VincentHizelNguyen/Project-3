@@ -37,12 +37,12 @@ KB_PATHS = {
 
 
 def tokens(value):
-    return re.findall(r"[^\\W_]+", str(value or "").casefold(), flags=re.UNICODE)
+    return re.findall(r"[^\W_]+", str(value or "").casefold(), flags=re.UNICODE)
 
 
 def normalize(value):
     return re.sub(
-        r"\\s+", " ", unicodedata.normalize("NFKC", str(value or "")).casefold()
+        r"\s+", " ", unicodedata.normalize("NFKC", str(value or "")).casefold()
     ).strip()
 
 

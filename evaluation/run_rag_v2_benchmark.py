@@ -301,7 +301,7 @@ def main():
                     resume_at = datetime.now(timezone.utc) + timedelta(seconds=resume_in)
                     marker = RESULTS / ".resume_after"
                     marker.write_text(resume_at.isoformat(), encoding="utf-8")
-                    print(f"Quota wait budget reached. Checkpoint saved; scheduled workflow will resume after {resume_at.isoformat()}.")
+                    print(f"Quota wait budget reached. Checkpoint saved; manual workflow rerun can resume after {resume_at.isoformat()}.")
                     return 75
                 return 1
 

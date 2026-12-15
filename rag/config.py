@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
-load_dotenv(ROOT / ".env")
+load_dotenv(ROOT / ".env.rag.example", override=False)
 @dataclass(frozen=True)
 class Settings:
     kb_dir: Path = ROOT / os.getenv("ACTIVE_KB_DIR", "knowledge-base")

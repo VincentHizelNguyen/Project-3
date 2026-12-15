@@ -57,16 +57,7 @@ jobs:
 
       - name: Validate inputs and Groq API keys
         env:
-          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
-          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
-          GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
-          GROQ_API_KEY_4: ${{ secrets.GROQ_API_KEY_4 }}
-          GROQ_API_KEY_5: ${{ secrets.GROQ_API_KEY_5 }}
-          GROQ_API_KEY_6: ${{ secrets.GROQ_API_KEY_6 }}
-          GROQ_API_KEY_7: ${{ secrets.GROQ_API_KEY_7 }}
-          GROQ_API_KEY_8: ${{ secrets.GROQ_API_KEY_8 }}
-          GROQ_API_KEY_9: ${{ secrets.GROQ_API_KEY_9 }}
-          GROQ_API_KEY_10: ${{ secrets.GROQ_API_KEY_10 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MAX_QUESTIONS: ${{ inputs.max_questions }}
         run: |
           set -euo pipefail
@@ -74,15 +65,9 @@ jobs:
             echo "::error::max_questions must be an integer from 1 to 200."
             exit 1
           fi
-          key_count=0
-          for index in {1..10}; do
-            var="GROQ_API_KEY_${index}"
-            if [ -n "${!var:-}" ]; then
-              key_count=$((key_count + 1))
-            fi
-          done
+          key_count="$(printf '%s\\n' "$GROQ_API_KEY" | awk 'NF { count++ } END { print count + 0 }')"
           if [ "$key_count" -eq 0 ]; then
-            echo "::error::No Groq API keys found. Add GROQ_API_KEY_1 through GROQ_API_KEY_10 in Settings > Secrets and variables > Actions."
+            echo "::error::No Groq API keys found. Add the multiline GROQ_API_KEY repository secret with one key per line."
             exit 1
           fi
           echo "Configured Groq API keys: $key_count"
@@ -90,20 +75,9 @@ jobs:
       - name: Run benchmark in batches of 10
         id: benchmark
         env:
-          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
-          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
-          GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
-          GROQ_API_KEY_4: ${{ secrets.GROQ_API_KEY_4 }}
-          GROQ_API_KEY_5: ${{ secrets.GROQ_API_KEY_5 }}
-          GROQ_API_KEY_6: ${{ secrets.GROQ_API_KEY_6 }}
-          GROQ_API_KEY_7: ${{ secrets.GROQ_API_KEY_7 }}
-          GROQ_API_KEY_8: ${{ secrets.GROQ_API_KEY_8 }}
-          GROQ_API_KEY_9: ${{ secrets.GROQ_API_KEY_9 }}
-          GROQ_API_KEY_10: ${{ secrets.GROQ_API_KEY_10 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MAX_QUESTIONS: ${{ inputs.max_questions }}
           TOKENIZERS_PARALLELISM: "false"
-          GROQ_MAX_WAIT_SECONDS: "14400"
-          GROQ_QUOTA_POLL_SECONDS: "30"
         run: |
           set -uo pipefail
           start=1

@@ -46,6 +46,7 @@ Project-3/
 │   └── generation.py
 └── evaluation/
     ├── run_rag_v2_benchmark.py
+    ├── rag_v2_quality_metrics.py
     └── results/
         └── rag_v2/                     # CSV results and summary
 ```
@@ -129,7 +130,7 @@ The workbook `bo_200_cau_hoi_va_tra_loi_du_hoc_Han_Quoc.xlsx` is the evaluation 
 
 ### Run in small batches
 
-The benchmark defaults to 10 questions per batch. Each question is evaluated against all four configurations, so one batch can make up to 40 Groq generation calls.
+The benchmark defaults to 10 questions per batch. Each question is evaluated against all four configurations. A full batch can make up to 40 Groq answer-generation calls plus up to 40 additional LLM-judge calls for quality scoring. BERTScore is calculated locally.
 
 Run the first batch:
 
@@ -149,7 +150,7 @@ Continue by increasing `--start` by 10 until all 200 questions have been process
 
 ### Resume after interruption
 
-Successful results are checkpointed to CSV after each question and retained across runs. If the process stops because of a quota, network, or API error, resolve the issue and rerun the same command. Previously completed question IDs are skipped, and unfinished questions are retried. Batching makes progress easier to manage but does not increase the Groq account's token quota.
+Successful answer rows are checkpointed to CSV after each question. If an LLM-judge call fails, the generated answer is still saved; its evaluator error is recorded in `evaluation_error` and its judge scores remain blank. If answer generation or another critical benchmark step fails, resolve the issue and rerun the same command. Previously completed question IDs are skipped, and unfinished questions are retried. Batching makes progress easier to manage but does not increase the Groq account's token quota. On GitHub Actions, checkpoint persistence between separate workflow runs depends on successful cache restoration and saving; verify the cache steps in the Actions logs rather than assuming persistence is guaranteed.
 
 Results are saved under `evaluation/results/rag_v2/`:
 
@@ -161,7 +162,41 @@ Results are saved under `evaluation/results/rag_v2/`:
 
 ### Metrics and limitations
 
-The benchmark reports Exact Match, Token F1, retrieval latency, generation latency, and total latency. The workbook does not contain gold relevant-source labels, so Recall@K, MRR, and nDCG@K cannot be calculated honestly without a separately curated relevance-judgment dataset. Exact Match and Token F1 are lexical metrics and should not be treated as standalone measures of semantic correctness.
+The four-way benchmark reports answer-quality, RAG-quality, and performance metrics for every configuration.
+
+**Reference-answer metrics**
+
+| Metric | What it measures | Important limitation |
+|---|---|---|
+| Exact Match | Whether the normalized generated answer exactly matches the reference answer | Very strict; valid answers with different wording receive no credit |
+| Token F1 | Token-level overlap between the generated answer and reference answer | Lexical overlap does not guarantee semantic correctness |
+| ROUGE-L F1 | Longest-common-subsequence overlap between generated and reference answers | Sensitive to wording and answer length |
+| BERTScore F1 | Contextual semantic similarity between generated and reference answers, using multilingual XLM-RoBERTa | Similarity is not the same as factual correctness |
+
+**RAG-quality metrics (LLM-as-a-judge)**
+
+| Metric | What the evaluator assesses |
+|---|---|
+| Context Precision | Whether the retrieved contexts are useful for answering the question |
+| Context Recall | Whether the retrieved contexts contain the information needed to answer the question |
+| Faithfulness | Whether factual claims in the generated answer are supported by the retrieved contexts |
+| Answer Relevancy | Whether the generated answer directly addresses the question |
+
+These four scores are rubric-based estimates produced by the configured Groq LLM evaluator. They are **LLM-judge scores, not human judgments and not official RAGAS scores**. They may contain evaluator bias or mistakes, so inspect a sample of questions, retrieved contexts, and generated answers before drawing conclusions. If an evaluator call fails, the answer row is still saved and the error is recorded in `evaluation_error`; the affected metric values remain empty.
+
+**Performance metrics**
+
+- Retrieval latency: time spent retrieving and reranking contexts.
+- Generation latency: time spent generating the answer.
+- Total latency: elapsed time for the question's retrieval, generation, and answer-metric evaluation.
+
+The workbook does not contain gold relevant-source labels. Therefore, **Recall@K, MRR, and nDCG@K are excluded from the main four-way benchmark summary**. They require a separately curated set of relevant source documents for each question; calculating them without those labels would produce misleading results. The repository may retain helper code for these metrics, but they are not reported as benchmark results.
+
+**API usage and interpretation**
+
+Each question/configuration normally requires one Groq call to generate an answer and one additional Groq call for the LLM quality evaluator. A batch of 10 questions across four configurations can therefore require up to approximately 80 Groq calls, excluding retries or other application calls. BERTScore runs locally and may require a first-time model download.
+
+Do not use any single metric as proof that one configuration is better. Compare all four configurations on the same questions, examine the metric averages together, and manually review representative successes and failures.
 
 ## Notes
 

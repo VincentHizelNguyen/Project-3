@@ -75,10 +75,9 @@ def answer(message, history, kb_label, method, session_id):
 
 
 with gr.Blocks() as demo:
-    gr.Markdown("# Korea Study AI — RAG V2 Benchmark")
+    gr.Markdown("# Chatbot nội bộ cho công ty Korea Study")
     gr.Markdown(
-        "So sánh Dense và Hybrid trên cùng pipeline V2, với hai KB độc lập. "
-        "Cả hai phương pháp dùng chung embedding, chunking, reranker, Groq và prompt."
+        "Dự án minh họa ứng dụng công nghệ Retrieval-Augmented Generation (RAG) để xây dựng chatbot nội bộ, hỗ trợ tra cứu thông tin du học Hàn Quốc từ cơ sở dữ liệu của Korea Study."
     )
     with gr.Row():
         kb_choice = gr.Dropdown(
@@ -94,7 +93,7 @@ with gr.Blocks() as demo:
     session = gr.State(lambda: str(uuid.uuid4()))
     gr.ChatInterface(
         fn=answer,
-        title="RAG V2 — Chat experiment",
+        title="DEMO RAG CHATBOT",
         additional_inputs=[kb_choice, method_choice, session],
     )
 

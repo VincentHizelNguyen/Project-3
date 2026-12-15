@@ -44,7 +44,6 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            evaluation/results/rag_v2
             .chroma
             ~/.cache/huggingface/hub
           key: rag-v2-${{ github.run_id }}-${{ github.run_attempt }}

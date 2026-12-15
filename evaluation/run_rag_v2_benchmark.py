@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import re
+import sys
 import time
 import unicodedata
 from pathlib import Path
@@ -209,11 +210,12 @@ def main():
                 print(f"\nSTOPPED at [{kb}/{method}] question ID {question_id}: {type(exc).__name__}: {exc}")
                 print("Completed rows are saved. Fix quota/network issue and rerun the SAME command; successful IDs will be skipped.")
                 save_summary()
-                return
+                return 1
 
     save_summary()
     print(f"\nBatch finished. CSV results: {RESULTS}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

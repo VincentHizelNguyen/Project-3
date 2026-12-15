@@ -82,9 +82,14 @@ def judge_rag_quality(client, question, reference, answer, contexts):
         model=settings.groq_model,
         messages=[{"role": "user", "content": prompt}],
         temperature=0,
-        max_tokens=300,
+        # GPT-OSS spends part of its generation budget on internal reasoning.
+        # Keep reasoning effort low and reserve enough completion tokens for JSON.
+        reasoning_effort="low",
+        include_reasoning=False,
+        max_completion_tokens=2048,
     )
-    raw = (response.choices[0].message.content or "").strip()
+    message = response.choices[0].message
+    raw = (message.content or "").strip()
     if not raw:
         raise ValueError("LLM judge returned an empty response")
 

@@ -69,6 +69,50 @@ jobs:
             exit 1
           fi
 
+      - name: Temporary Groq connectivity diagnostic
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          python - <<'PY'
+          import sys
+          from groq import Groq
+
+          print("Checking Groq chat-completions connectivity with model openai/gpt-oss-120b.")
+          try:
+              client = Groq(api_key=__import__("os").environ["GROQ_API_KEY"], timeout=30.0, max_retries=0)
+              client.chat.completions.create(
+                  model="openai/gpt-oss-120b",
+                  messages=[{"role": "user", "content": "Reply with OK."}],
+                  max_tokens=1,
+                  temperature=0,
+              )
+              print("Groq connectivity check: SUCCESS.")
+          except Exception as exc:
+              print(f"Groq connectivity check: FAILED ({type(exc).__name__}).")
+              status = getattr(exc, "status_code", None)
+              if status is not None:
+                  print(f"HTTP status: {status}")
+              response = getattr(exc, "response", None)
+              if response is not None:
+                  for name in ("retry-after", "x-ratelimit-limit-requests", "x-ratelimit-remaining-requests", "x-ratelimit-reset-requests", "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens"):
+                      value = response.headers.get(name)
+                      if value is not None:
+                          print(f"{name}: {value}")
+              request = getattr(exc, "request", None)
+              if request is not None:
+                  print(f"Request host: {request.url.host}")
+              cause = exc.__cause__ or exc.__context__
+              depth = 0
+              while cause is not None and depth < 5:
+                  print(f"Underlying cause {depth + 1}: {type(cause).__name__}")
+                  errno = getattr(cause, "errno", None)
+                  if errno is not None:
+                      print(f"Underlying errno: {errno}")
+                  cause = cause.__cause__ or cause.__context__
+                  depth += 1
+              sys.exit(1)
+          PY
+
       - name: Run benchmark in batches of 10
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

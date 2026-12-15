@@ -8,6 +8,7 @@ import json
 import re
 
 from rag.config import settings
+from rag.groq_retry import groq_call_with_quota_retry
 
 
 def _tokens(text):
@@ -78,13 +79,16 @@ def judge_rag_quality(client, question, reference, answer, contexts):
         "Evaluation data:\n" + json.dumps(payload, ensure_ascii=False)
     )
 
-    response = client.chat.completions.create(
-        model=settings.groq_model,
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0,
-        reasoning_effort="low",
-        include_reasoning=False,
-        max_completion_tokens=2048,
+    response = groq_call_with_quota_retry(
+        lambda: client.chat.completions.create(
+            model=settings.groq_model,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0,
+            reasoning_effort="low",
+            include_reasoning=False,
+            max_completion_tokens=2048,
+        ),
+        operation="LLM quality judge",
     )
     message = response.choices[0].message
     raw = (message.content or "").strip()

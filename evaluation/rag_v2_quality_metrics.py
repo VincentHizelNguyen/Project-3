@@ -57,36 +57,73 @@ def judge_rag_quality(client, question, reference, answer, contexts):
         "generated_answer": answer,
         "retrieved_contexts": contexts,
     }
+    names = (
+        "context_precision", "context_recall", "faithfulness", "answer_relevancy"
+    )
     prompt = (
-        "You are a strict evaluator for a Vietnamese retrieval-augmented QA system. "
-        "Evaluate only the supplied data. Return one JSON object with exactly these "
-        "numeric keys, each from 0 to 1: context_precision, context_recall, "
-        "faithfulness, answer_relevancy. Do not include markdown.\n"
-        "Definitions: context_precision = proportion/degree of retrieved contexts "
-        "that are useful for answering the question; context_recall = degree to "
-        "which retrieved contexts contain the information needed by the reference "
-        "answer; faithfulness = degree to which factual claims in the generated "
-        "answer are supported by retrieved contexts (unsupported claims lower the "
-        "score); answer_relevancy = degree to which the generated answer directly "
-        "answers the question. If contexts are empty, score context_precision, "
-        "context_recall and faithfulness as 0. Do not reward answer similarity alone.\n"
+        "Act as a strict evaluator of a Vietnamese retrieval-augmented QA system. "
+        "Use only the evaluation data below. Assess these four dimensions on a "
+        "continuous scale from 0.0 to 1.0:\n"
+        "- context_precision: how much of the retrieved context is useful.\n"
+        "- context_recall: how much information needed by the reference answer "
+        "appears in the retrieved context.\n"
+        "- faithfulness: how well every factual claim in the generated answer is "
+        "supported by retrieved context.\n"
+        "- answer_relevancy: how directly the generated answer addresses the question.\n"
+        "If retrieved_contexts is empty, set context_precision, context_recall, "
+        "and faithfulness to 0.0. Do not score based on answer/reference similarity.\n\n"
+        "Return ONLY a valid JSON object, with exactly these four keys and numeric "
+        "values (no strings, markdown, or explanation): "
+        '{"context_precision":0.0,"context_recall":0.0,'
+        '"faithfulness":0.0,"answer_relevancy":0.0}\n\n'
         "Evaluation data:\n" + json.dumps(payload, ensure_ascii=False)
     )
     response = client.chat.completions.create(
         model=settings.groq_model,
         messages=[{"role": "user", "content": prompt}],
         temperature=0,
-        max_tokens=250,
-        response_format={"type": "json_object"},
+        max_tokens=300,
     )
-    raw = response.choices[0].message.content or "{}"
-    result = json.loads(raw)
-    names = (
-        "context_precision", "context_recall", "faithfulness", "answer_relevancy"
-    )
+    raw = (response.choices[0].message.content or "").strip()
+    if not raw:
+        raise ValueError("LLM judge returned an empty response")
+
+    # Some models wrap JSON in markdown or add a short preamble. Extract the
+    # first JSON object, then validate it strictly before accepting any scores.
+    candidate = raw
+    if candidate.startswith("```"):
+        candidate = re.sub(r"^\\```(?:json)?\\s*|\\s*\\```$", "", candidate,
+                           flags=re.IGNORECASE).strip()
+    try:
+        result = json.loads(candidate)
+    except json.JSONDecodeError:
+        decoder = json.JSONDecoder()
+        result = None
+        for index, char in enumerate(candidate):
+            if char == "{":
+                try:
+                    result, _ = decoder.raw_decode(candidate[index:])
+                    break
+                except json.JSONDecodeError:
+                    continue
+        if result is None:
+            raise ValueError(f"LLM judge did not return valid JSON: {raw[:300]!r}")
+
+    if not isinstance(result, dict):
+        raise ValueError("LLM judge response must be a JSON object")
+    missing = [name for name in names if name not in result]
+    if missing:
+        raise ValueError(f"LLM judge JSON is missing required keys: {missing}")
+
     scores = {}
     for name in names:
-        value = float(result[name])
+        raw_value = result[name]
+        if isinstance(raw_value, bool):
+            raise ValueError(f"{name} must be a numeric score, got {raw_value!r}")
+        try:
+            value = float(raw_value)
+        except (TypeError, ValueError):
+            raise ValueError(f"{name} must be a numeric score, got {raw_value!r}")
         if not 0.0 <= value <= 1.0:
             raise ValueError(f"{name} must be between 0 and 1, got {value}")
         scores[name] = value

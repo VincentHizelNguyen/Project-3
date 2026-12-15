@@ -8,6 +8,12 @@ on:
         required: true
         default: "200"
         type: string
+  workflow_call:
+    inputs:
+      max_questions:
+        description: "How many questions to process (1-200)"
+        required: true
+        type: string
 
 permissions:
   contents: read

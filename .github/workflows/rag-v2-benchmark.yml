@@ -65,7 +65,7 @@ jobs:
             echo "::error::max_questions must be an integer from 1 to 200."
             exit 1
           fi
-          key_count="$(printf '%s\\n' "$GROQ_API_KEY" | awk 'NF { count++ } END { print count + 0 }')"
+          key_count="$(printf '%s\n' "$GROQ_API_KEY" | awk 'NF { count++ } END { print count + 0 }')"
           if [ "$key_count" -eq 0 ]; then
             echo "::error::No Groq API keys found. Add the multiline GROQ_API_KEY repository secret with one key per line."
             exit 1

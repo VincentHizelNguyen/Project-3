@@ -136,6 +136,15 @@ def create_chunks(documents):
 
 
 chunks = create_chunks(documents)
+print("\n========== SERVICES CHUNKS ==========")
+
+for chunk in chunks:
+    if chunk["path"].replace("\\", "/") == "company/services.md":
+        print(f"\nChunk index: {chunk['chunk_index']}")
+        print(chunk["text"])
+        print("-" * 80)
+
+print("=====================================\n")
 
 print(f"Created {len(chunks)} chunks.")
 print(
@@ -172,7 +181,7 @@ print(f"Embedding matrix shape: {embeddings.shape}")
 # 5. DENSE RETRIEVAL
 # =========================================================
 
-def retrieve(query):
+def retrieve(query, top_k=None):
     if not chunks:
         return []
 
@@ -183,9 +192,8 @@ def retrieve(query):
 
     scores = embeddings @ query_embedding
 
-    top_k = min(TOP_K, len(chunks))
-
-    indexes = np.argsort(scores)[::-1][:top_k]
+    k = min(top_k or TOP_K, len(chunks))
+    indexes = np.argsort(scores)[::-1][:k]
 
     results = []
 
@@ -203,7 +211,23 @@ def retrieve(query):
 # =========================================================
 
 def answer(message, history):
-    hits = retrieve(message)
+    debug_hits = retrieve(message, top_k=10)
+
+    print("\n========== RETRIEVAL DEBUG ==========")
+    print(f"Question: {message}")
+
+    for rank, (chunk, score) in enumerate(debug_hits, 1):
+        selected = rank <= TOP_K
+
+        print(f"\nRank: {rank} | Used: {selected}")
+        print(f"Document: {chunk['path']}")
+        print(f"Chunk index: {chunk['chunk_index']}")
+        print(f"Similarity: {score:.4f}")
+        print(f"Content:\n{chunk['text']}")
+
+    print("=====================================\n")
+
+    hits = debug_hits[:TOP_K]
 
     MAX_CONTEXT_CHARS = 18000
 

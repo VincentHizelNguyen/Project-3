@@ -7,6 +7,9 @@ from datetime import datetime, timezone
 
 class QuotaWaitExceeded(RuntimeError):
     """Quota is still unavailable when this job's safe wait budget expires."""
+    def __init__(self, message, retry_after_seconds=None):
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
 
 _DURATION = re.compile(r"(?:(\d+(?:\.\d+)?)\s*h)?\s*(?:(\d+(?:\.\d+)?)\s*m)?\s*(?:(\d+(?:\.\d+)?)\s*s)?", re.I)
 
@@ -81,7 +84,7 @@ def groq_call_with_quota_retry(call, operation="Groq request"):
             if remaining <= 0 or wait_for > remaining:
                 raise QuotaWaitExceeded(
                     f"{operation}: quota still unavailable after {waited:.0f}s; "
-                    f"checkpoint is safe. Last error: {message[:500]}") from exc
+                    f"checkpoint is safe. Last error: {message[:500]}",\n                    retry_after_seconds=reset_after) from exc
             print(f"[quota] {operation}: rate limit/quota detected (attempt {attempt}); "
                   f"waiting {wait_for:.0f}s ({reason}); budget {max_wait}s, used {waited:.0f}s.",
                   flush=True)

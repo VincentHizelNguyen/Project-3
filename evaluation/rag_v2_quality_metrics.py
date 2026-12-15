@@ -7,6 +7,8 @@ not human labels and not official RAGAS scores.
 import json
 import re
 
+from rag.config import settings
+
 
 def _tokens(text):
     return re.findall(r"[^\W_]+", str(text or "").casefold(), flags=re.UNICODE)
@@ -71,7 +73,7 @@ def judge_rag_quality(client, question, reference, answer, contexts):
         "Evaluation data:\n" + json.dumps(payload, ensure_ascii=False)
     )
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model=settings.groq_model,
         messages=[{"role": "user", "content": prompt}],
         temperature=0,
         max_tokens=250,

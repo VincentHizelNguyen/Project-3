@@ -7,6 +7,10 @@ class VectorStore:
         self.client=chromadb.PersistentClient(path=str(settings.persist_dir))
         self.collection=self.client.get_or_create_collection(name=settings.collection,metadata={"hnsw:space":"cosine"})
     def index_chunks(self,chunks,batch_size=128):
+        expected={c["id"] for c in chunks}
+        existing=self.collection.get(include=[])["ids"]
+        stale=list(set(existing)-expected)
+        if stale:self.collection.delete(ids=stale)
         total=0
         for start in range(0,len(chunks),batch_size):
             batch=chunks[start:start+batch_size]

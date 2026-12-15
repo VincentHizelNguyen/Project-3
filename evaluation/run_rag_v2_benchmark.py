@@ -41,7 +41,7 @@ CONFIGS = [(kb, method) for kb in ("original", "updated") for method in ("dense"
 RESULT_COLUMNS = [
     "id", "kb", "method", "question", "reference_answer", "generated_answer",
     "retrieved_sources", "retrieved_contexts", "retrieval_seconds", "generation_seconds",
-    "total_seconds", "exact_match", "token_f1", "rouge_l", "bert_score_f1",
+    "total_seconds", "token_f1", "rouge_l", "bert_score_f1",
     "context_precision", "context_recall", "faithfulness", "answer_relevancy",
     "evaluation_error", "error",
 ]
@@ -53,10 +53,6 @@ def tokens(value):
 
 def normalize(value):
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or "")).casefold()).strip()
-
-
-def exact_match(prediction, reference):
-    return int(normalize(prediction) == normalize(reference))
 
 
 def token_f1(prediction, reference):
@@ -104,7 +100,7 @@ def save_summary():
         if valid.empty:
             continue
         metric_columns = (
-            "exact_match", "token_f1", "rouge_l", "bert_score_f1",
+            "token_f1", "rouge_l", "bert_score_f1",
             "context_precision", "context_recall", "faithfulness",
             "answer_relevancy", "retrieval_seconds", "generation_seconds",
             "total_seconds",
@@ -116,7 +112,6 @@ def save_summary():
             "kb": kb,
             "method": method,
             "questions": int(valid["id"].nunique()),
-            "exact_match_rate": valid["exact_match"].mean(),
             "token_f1": valid["token_f1"].mean(),
             "rouge_l": valid["rouge_l"].mean(),
             "bert_score_f1": valid["bert_score_f1"].mean(),
@@ -226,7 +221,6 @@ def main():
                     "retrieval_seconds": retrieval_seconds,
                     "generation_seconds": generation_seconds,
                     "total_seconds": time.perf_counter() - started,
-                    "exact_match": exact_match(generated, reference),
                     "token_f1": token_f1(generated, reference),
                     "rouge_l": rouge_l_f1(generated, reference),
                     "bert_score_f1": bert_score_f1(

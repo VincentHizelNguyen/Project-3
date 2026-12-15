@@ -26,10 +26,27 @@ def answer(message,history,session_id):
     result=generate_answer(client,question,hits)
     memory.add(session_id,"user",question);memory.add(session_id,"assistant",result)
     return result
-with gr.Blocks(theme=gr.themes.Soft()) as demo:
+
+with gr.Blocks() as demo:
     gr.Markdown("# Korea Study AI Assistant")
-    gr.Markdown("ChromaDB · Dense + BM25 · Weighted RRF · Cross-encoder reranking · Conversation memory")
-    session=gr.State(lambda:str(uuid.uuid4()))
-    gr.ChatInterface(fn=answer,title="Study in Korea assistant",additional_inputs=[session],
-        examples=["Korea Study cung cấp những dịch vụ gì?","So sánh visa D-2 và D-4.","Học phí KAIST là bao nhiêu?"])
-if __name__=="__main__":demo.launch()
+    gr.Markdown(
+        "ChromaDB · Dense + BM25 · Weighted RRF · "
+        "Cross-encoder reranking · Conversation memory"
+    )
+
+    session = gr.State(lambda: str(uuid.uuid4()))
+
+    gr.ChatInterface(
+        fn=answer,
+        title="Study in Korea assistant",
+        additional_inputs=[session],
+        examples=[
+            ["Korea Study cung cấp những dịch vụ gì?", str(uuid.uuid4())],
+            ["So sánh visa D-2 và D-4.", str(uuid.uuid4())],
+            ["Học phí KAIST là bao nhiêu?", str(uuid.uuid4())],
+        ],
+    )
+
+if __name__ == "__main__":
+    demo.launch(theme=gr.themes.Soft())
+

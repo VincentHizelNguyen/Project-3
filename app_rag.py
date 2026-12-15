@@ -96,11 +96,6 @@ with gr.Blocks() as demo:
         fn=answer,
         title="RAG V2 — Chat experiment",
         additional_inputs=[kb_choice, method_choice, session],
-        examples=[
-            ["Korea Study cung cấp những dịch vụ gì?", "Original", "Hybrid", str(uuid.uuid4())],
-            ["So sánh visa D-2 và D-4.", "Updated", "Dense", str(uuid.uuid4())],
-            ["Học phí KAIST là bao nhiêu?", "Updated", "Hybrid", str(uuid.uuid4())],
-        ],
     )
 
 if __name__ == "__main__":

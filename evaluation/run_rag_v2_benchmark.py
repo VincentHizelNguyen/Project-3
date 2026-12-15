@@ -1,9 +1,9 @@
 """Resumable four-way RAG V2 benchmark.
 
 Run one batch:
-  python -m evaluation.run_rag_v2_benchmark --start 1 --limit 50
+  python -m evaluation.run_rag_v2_benchmark --start 1 --limit 10
 Then:
-  --start 51 --limit 50, --start 101 --limit 50, --start 151 --limit 50
+  --start 11 --limit 10, --start 21 --limit 10, --start 31 --limit 10
 
 Successful question IDs are saved after each answer and skipped on reruns.
 If an API/network error occurs, the run stops safely; rerun the same command.
@@ -44,11 +44,11 @@ RESULT_COLUMNS = [
 
 
 def tokens(value):
-    return re.findall(r"[^\\W_]+", str(value or "").casefold(), flags=re.UNICODE)
+    return re.findall(r"[^\W_]+", str(value or "").casefold(), flags=re.UNICODE)
 
 
 def normalize(value):
-    return re.sub(r"\\s+", " ", unicodedata.normalize("NFKC", str(value or "")).casefold()).strip()
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(value or "")).casefold()).strip()
 
 
 def exact_match(prediction, reference):
@@ -114,7 +114,7 @@ def save_summary():
 def main():
     parser = argparse.ArgumentParser(description="Resumable RAG V2 four-way benchmark")
     parser.add_argument("--start", type=int, default=1, help="1-based question position in workbook")
-    parser.add_argument("--limit", type=int, default=50, help="Questions in this batch; 0 means through the end")
+    parser.add_argument("--limit", type=int, default=10, help="Questions in this batch; default 10; 0 means through the end")
     args = parser.parse_args()
     if args.start < 1 or args.limit < 0:
         parser.error("--start must be >= 1 and --limit must be >= 0")

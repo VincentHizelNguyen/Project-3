@@ -1,8 +1,6 @@
 name: RAG V2 benchmark
 
 on:
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       max_questions:
@@ -26,36 +24,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  resume_gate:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    outputs:
-      ready: ${{ steps.check.outputs.ready }}
-      max_questions: ${{ steps.check.outputs.max_questions }}
-    steps:
-      - name: Check resume marker
-        id: check
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const markerUrl = `https://raw.githubusercontent.com/${context.repo.owner}/${context.repo.repo}/feature/rag-architecture-v2/evaluation/results/rag_v2/.resume_after`;
-            let ready = false;
-            try {
-              const response = await fetch(markerUrl);
-              if (response.ok) {
-                const resumeAt = new Date((await response.text()).trim());
-                ready = !Number.isNaN(resumeAt.getTime()) && Date.now() >= resumeAt.getTime();
-              }
-            } catch (error) {
-              core.warning(String(error));
-            }
-            core.setOutput("ready", ready ? "true" : "false");
-            core.setOutput("max_questions", "200");
-
   benchmark:
-    if: github.event_name != 'schedule' || needs.resume_gate.outputs.ready == 'true'
-    needs: [resume_gate]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -90,7 +59,7 @@ jobs:
       - name: Validate inputs and API key
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          MAX_QUESTIONS: ${{ github.event_name == 'schedule' && needs.resume_gate.outputs.max_questions || inputs.max_questions }}
+          MAX_QUESTIONS: ${{ inputs.max_questions }}
         run: |
           if [ -z "$GROQ_API_KEY" ]; then
             echo "::error::Missing GROQ_API_KEY. Add it in Settings > Secrets and variables > Actions."
@@ -184,7 +153,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evaluation/results/rag_v2/*.csv 2>/dev/null || true
+          git add evaluation/results/rag_v2/*.csv evaluation/results/rag_v2/.resume_after 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No benchmark CSV changes to commit."
             exit 0

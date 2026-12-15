@@ -20,8 +20,7 @@ import unicodedata
 from pathlib import Path
 
 import pandas as pd
-from groq import Groq
-from rag.groq_retry import QuotaWaitExceeded
+from rag.groq_retry import QuotaWaitExceeded, RotatingGroqClient
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from rag.config import ROOT, settings
@@ -163,8 +162,8 @@ def main():
     args = parser.parse_args()
     if args.start < 1 or args.limit < 0:
         parser.error("--start must be >= 1 and --limit must be >= 0")
-    if not os.getenv("GROQ_API_KEY"):
-        raise RuntimeError("GROQ_API_KEY missing from project .env.rag.example")
+    if not any(os.getenv(f"GROQ_API_KEY_{index}") for index in range(1, 11)) and not os.getenv("GROQ_API_KEY"):
+        raise RuntimeError("Add GROQ_API_KEY_1 through GROQ_API_KEY_10 to the environment.")
     if not DATASET.exists():
         raise FileNotFoundError(DATASET)
 
@@ -182,11 +181,8 @@ def main():
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     print(f"Batch: workbook rows {args.start}–{args.start + len(batch) - 1} ({len(batch)} questions)")
-    client = Groq(
-        api_key=os.environ["GROQ_API_KEY"],
-        max_retries=5,
-        timeout=90.0,
-    )
+    client = RotatingGroqClient.from_env(timeout=90.0)
+    print(f"Configured Groq API keys: {client.key_count}")
     print("Loading shared embedding and reranker models...")
     embedder = SentenceTransformer(settings.embedding_model)
     reranker = CrossEncoder(settings.reranker_model)

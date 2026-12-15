@@ -40,7 +40,7 @@ jobs:
           cache-dependency-path: requirements-rag.txt
 
       - name: Restore benchmark checkpoints and model cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             evaluation/results/rag_v2
@@ -75,6 +75,7 @@ jobs:
           MAX_QUESTIONS: ${{ inputs.max_questions }}
           TOKENIZERS_PARALLELISM: "false"
         run: |
+          set -euo pipefail
           start=1
           while [ "$start" -le "$MAX_QUESTIONS" ]; do
             limit=10
@@ -86,6 +87,16 @@ jobs:
             python -m evaluation.run_rag_v2_benchmark --start "$start" --limit "$limit"
             start=$((start + limit))
           done
+
+      - name: Save benchmark checkpoints and model cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            evaluation/results/rag_v2
+            .chroma
+            ~/.cache/huggingface/hub
+          key: rag-v2-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload CSV results
         if: always()

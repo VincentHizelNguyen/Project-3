@@ -1,7 +1,7 @@
 """Quota-aware Groq client with ordered API-key rotation.
 
-Set GROQ_API_KEY_1 ... GROQ_API_KEY_10 in the environment. A legacy
-GROQ_API_KEY is accepted as a single-key fallback.
+Set GROQ_API_KEY to one API key per line. Numbered GROQ_API_KEY_1 ...
+GROQ_API_KEY_10 variables remain supported for backward compatibility.
 """
 import email.utils
 import os
@@ -95,7 +95,7 @@ class RotatingGroqClient:
         keys = [str(key).strip() for key in api_keys if str(key or "").strip()]
         if not keys:
             raise RuntimeError(
-                "No Groq API keys configured. Add GROQ_API_KEY_1 ... GROQ_API_KEY_10."
+                "No Groq API keys configured. Put one API key per line in the GROQ_API_KEY secret."
             )
         # Preserve order while removing accidental duplicate secrets.
         keys = list(dict.fromkeys(keys))
@@ -111,12 +111,17 @@ class RotatingGroqClient:
 
     @classmethod
     def from_env(cls, timeout=90.0):
-        keys = [
+        # Prefer explicitly numbered variables when supplied; otherwise parse
+        # the repository's single multiline GROQ_API_KEY secret in line order.
+        numbered_keys = [
             os.getenv(f"GROQ_API_KEY_{index}", "")
             for index in range(1, 11)
         ]
-        if not any(key.strip() for key in keys if key):
-            keys = [os.getenv("GROQ_API_KEY", "")]
+        if any(key.strip() for key in numbered_keys if key):
+            keys = numbered_keys
+        else:
+            multiline_secret = os.getenv("GROQ_API_KEY", "")
+            keys = [line.strip() for line in multiline_secret.splitlines() if line.strip()]
         return cls(keys, timeout=timeout)
 
     def _create_with_rotation(self, *args, **kwargs):

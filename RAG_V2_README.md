@@ -92,7 +92,7 @@ pip install -r requirements-rag.txt
 
 Use the existing `.env.rag.example` file to configure the V2 environment. Make sure your `GROQ_API_KEY` is set correctly in that file. V2 loads the configuration through `rag/config.py`.
 
-Keep the file local and do not commit or upload your real API key. GitHub Actions receives `GROQ_API_KEY` separately from the repository Actions secret.
+Keep the file local and do not commit or upload your real API key. GitHub Actions receives `GROQ_API_KEY` from the repository Actions secret. For the benchmark workflow, store all authorized keys in that single secret, with exactly one key per line and no commas or labels; the workflow preserves that line order when rotating keys.
 
 ## Run the chatbot
 

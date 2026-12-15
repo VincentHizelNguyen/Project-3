@@ -6,7 +6,7 @@ on:
       max_questions:
         description: "How many questions to process (1-200)"
         required: true
-        default: "200"
+        default: "50"
         type: string
   workflow_call:
     inputs:
@@ -55,71 +55,51 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-rag.txt
 
-      - name: Validate inputs and API key
+      - name: Validate inputs and Groq API keys
         env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+          GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+          GROQ_API_KEY_4: ${{ secrets.GROQ_API_KEY_4 }}
+          GROQ_API_KEY_5: ${{ secrets.GROQ_API_KEY_5 }}
+          GROQ_API_KEY_6: ${{ secrets.GROQ_API_KEY_6 }}
+          GROQ_API_KEY_7: ${{ secrets.GROQ_API_KEY_7 }}
+          GROQ_API_KEY_8: ${{ secrets.GROQ_API_KEY_8 }}
+          GROQ_API_KEY_9: ${{ secrets.GROQ_API_KEY_9 }}
+          GROQ_API_KEY_10: ${{ secrets.GROQ_API_KEY_10 }}
           MAX_QUESTIONS: ${{ inputs.max_questions }}
         run: |
-          if [ -z "$GROQ_API_KEY" ]; then
-            echo "::error::Missing GROQ_API_KEY. Add it in Settings > Secrets and variables > Actions."
-            exit 1
-          fi
+          set -euo pipefail
           if ! [[ "$MAX_QUESTIONS" =~ ^[0-9]+$ ]] || [ "$MAX_QUESTIONS" -lt 1 ] || [ "$MAX_QUESTIONS" -gt 200 ]; then
             echo "::error::max_questions must be an integer from 1 to 200."
             exit 1
           fi
-
-      - name: Temporary Groq connectivity diagnostic
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: |
-          python - <<'PY'
-          import sys
-          from groq import Groq
-
-          print("Checking Groq chat-completions connectivity with model openai/gpt-oss-120b.")
-          try:
-              client = Groq(api_key=__import__("os").environ["GROQ_API_KEY"], timeout=30.0, max_retries=0)
-              client.chat.completions.create(
-                  model="openai/gpt-oss-120b",
-                  messages=[{"role": "user", "content": "Reply with OK."}],
-                  max_tokens=1,
-                  temperature=0,
-              )
-              print("Groq connectivity check: SUCCESS.")
-          except Exception as exc:
-              print(f"Groq connectivity check: FAILED ({type(exc).__name__}).")
-              status = getattr(exc, "status_code", None)
-              if status is not None:
-                  print(f"HTTP status: {status}")
-              response = getattr(exc, "response", None)
-              if response is not None:
-                  for name in ("retry-after", "x-ratelimit-limit-requests", "x-ratelimit-remaining-requests", "x-ratelimit-reset-requests", "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens"):
-                      value = response.headers.get(name)
-                      if value is not None:
-                          print(f"{name}: {value}")
-              request = getattr(exc, "request", None)
-              if request is not None:
-                  print(f"Request host: {request.url.host}")
-              cause = exc.__cause__ or exc.__context__
-              depth = 0
-              while cause is not None and depth < 5:
-                  print(f"Underlying cause {depth + 1}: {type(cause).__name__}")
-                  errno = getattr(cause, "errno", None)
-                  if errno is not None:
-                      print(f"Underlying errno: {errno}")
-                  cause = cause.__cause__ or cause.__context__
-                  depth += 1
-              if status == 429:
-                  print("Quota/rate limit seen in diagnostic; continuing so benchmark retry handler can wait and retry.")
-                  sys.exit(0)
-              sys.exit(1)
-          PY
+          key_count=0
+          for index in {1..10}; do
+            var="GROQ_API_KEY_${index}"
+            if [ -n "${!var:-}" ]; then
+              key_count=$((key_count + 1))
+            fi
+          done
+          if [ "$key_count" -eq 0 ]; then
+            echo "::error::No Groq API keys found. Add GROQ_API_KEY_1 through GROQ_API_KEY_10 in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "Configured Groq API keys: $key_count"
 
       - name: Run benchmark in batches of 10
         id: benchmark
         env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_1: ${{ secrets.GROQ_API_KEY_1 }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+          GROQ_API_KEY_3: ${{ secrets.GROQ_API_KEY_3 }}
+          GROQ_API_KEY_4: ${{ secrets.GROQ_API_KEY_4 }}
+          GROQ_API_KEY_5: ${{ secrets.GROQ_API_KEY_5 }}
+          GROQ_API_KEY_6: ${{ secrets.GROQ_API_KEY_6 }}
+          GROQ_API_KEY_7: ${{ secrets.GROQ_API_KEY_7 }}
+          GROQ_API_KEY_8: ${{ secrets.GROQ_API_KEY_8 }}
+          GROQ_API_KEY_9: ${{ secrets.GROQ_API_KEY_9 }}
+          GROQ_API_KEY_10: ${{ secrets.GROQ_API_KEY_10 }}
           MAX_QUESTIONS: ${{ inputs.max_questions }}
           TOKENIZERS_PARALLELISM: "false"
           GROQ_MAX_WAIT_SECONDS: "14400"
@@ -137,7 +117,7 @@ jobs:
             python -m evaluation.run_rag_v2_benchmark --start "$start" --limit "$limit"
             code=$?
             if [ "$code" -eq 75 ]; then
-              echo "quota_deferred=true" >> "$GITHUB_OUTPUT"
+              echo "all_keys_quota_exhausted=true" >> "$GITHUB_OUTPUT"
               exit 75
             elif [ "$code" -ne 0 ]; then
               exit "$code"

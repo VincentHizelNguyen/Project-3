@@ -90,34 +90,9 @@ pip install -r requirements-rag.txt
 
 ### 4. Configure environment variables
 
-The project already uses `.env.rag.example`. Open the existing file in the project root:
+Use the existing `.env.rag.example` file to configure the V2 environment. Make sure your `GROQ_API_KEY` is set correctly in that file. V2 loads the configuration through `rag/config.py`.
 
-```powershell
-notepad .env.rag.example
-```
-
-Keep the existing configuration settings. Check that the file contains the variables below, and replace only `your_groq_api_key_here` with your own Groq API key if it is still a placeholder:
-
-```env
-GROQ_API_KEY=your_groq_api_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
-ACTIVE_KB_DIR=knowledge-base
-CHROMA_PERSIST_DIR=.chroma
-CHROMA_COLLECTION=korea-study
-EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
-RERANKER_MODEL=BAAI/bge-reranker-v2-m3
-CHUNK_SIZE=900
-CHUNK_OVERLAP=120
-RETRIEVAL_CANDIDATES=20
-TOP_K=5
-RERANK_TOP_K=4
-DENSE_WEIGHT=0.5
-BM25_WEIGHT=0.5
-RRF_K=60
-MAX_CONTEXT_CHARS=14000
-```
-
-Do not create a second environment file. V2 loads the existing `.env.rag.example` through `rag/config.py`. Keep your real API key private and never commit it. GitHub Actions receives `GROQ_API_KEY` separately from the repository Actions secret.
+Keep the file local and do not commit or upload your real API key. GitHub Actions receives `GROQ_API_KEY` separately from the repository Actions secret.
 
 ## Run the chatbot
 

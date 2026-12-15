@@ -165,8 +165,10 @@ def main():
     args = parser.parse_args()
     if args.start < 1 or args.limit < 0:
         parser.error("--start must be >= 1 and --limit must be >= 0")
-    if not any(os.getenv(f"GROQ_API_KEY_{index}") for index in range(1, 11)) and not os.getenv("GROQ_API_KEY"):
-        raise RuntimeError("Add GROQ_API_KEY_1 through GROQ_API_KEY_10 to the environment.")
+    # One shared rotating client serves both answer generation and LLM judging.
+    # GROQ_API_KEY may contain multiple API keys separated only by newlines.
+    client = RotatingGroqClient.from_env(timeout=90.0)
+    print(f"Configured Groq API keys: {client.key_count}")
     if not DATASET.exists():
         raise FileNotFoundError(DATASET)
 
@@ -184,8 +186,6 @@ def main():
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     print(f"Batch: workbook rows {args.start}–{args.start + len(batch) - 1} ({len(batch)} questions)")
-    client = RotatingGroqClient.from_env(timeout=90.0)
-    print(f"Configured Groq API keys: {client.key_count}")
     print("Loading shared embedding and reranker models...")
     embedder = SentenceTransformer(settings.embedding_model)
     reranker = CrossEncoder(settings.reranker_model)

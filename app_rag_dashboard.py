@@ -18,7 +18,6 @@ CONFIGS = [
     ("hybrid", "updated", "Hybrid · KB cập nhật"),
 ]
 METRICS = {
-    "exact_match_rate": "Exact Match",
     "token_f1": "Token F1",
     "rouge_l": "ROUGE-L F1",
     "bert_score_f1": "BERTScore F1",
@@ -58,7 +57,6 @@ def load_results():
             details.groupby(["kb", "method"], as_index=False)
             .agg(
                 questions=("question", "count"),
-                exact_match_rate=("exact_match", "mean"),
                 token_f1=("token_f1", "mean"),
                 rouge_l=("rouge_l", "mean"),
                 bert_score_f1=("bert_score_f1", "mean"),
@@ -123,7 +121,7 @@ display_cols = ["config", "questions"] + [c for c in METRICS if c in summary.col
 pretty = summary[display_cols].rename(
     columns={"config": "Cấu hình", "questions": "Số câu hỏi", **METRICS}
 )
-for metric in ("Exact Match", "Token F1"):
+for metric in ("Token F1",):
     if metric in pretty:
         pretty[metric] = pretty[metric].map(lambda x: f"{x:.1%}" if pd.notna(x) else "—")
 for metric in ("Thời gian truy xuất (giây)", "Thời gian sinh câu trả lời (giây)", "Tổng thời gian (giây)"):
@@ -134,7 +132,7 @@ st.dataframe(pretty, use_container_width=True, hide_index=True)
 st.subheader("2. So sánh chất lượng câu trả lời")
 quality_groups = [
     ("2.1. So sánh với đáp án tham chiếu",
-     ("exact_match_rate", "token_f1", "rouge_l", "bert_score_f1")),
+     ("token_f1", "rouge_l", "bert_score_f1")),
     ("2.2. Chất lượng RAG (LLM judge)",
      ("context_precision", "context_recall", "faithfulness", "answer_relevancy")),
 ]
@@ -169,7 +167,6 @@ for method, method_label in (("dense", "Dense"), ("hybrid", "Hybrid")):
         cols = st.columns(3)
         for col, metric, label, percent in (
             (cols[0], "token_f1", "Chênh lệch Token F1", True),
-            (cols[1], "exact_match_rate", "Chênh lệch Exact Match", True),
             (cols[2], "total_seconds_avg", "Chênh lệch tổng thời gian", False),
         ):
             if metric in pair.columns:
@@ -192,7 +189,7 @@ if not details.empty:
         if selected_id != "Tất cả":
             view = view[view["id"].astype(str) == selected_id]
     cols = [c for c in (
-        "id", "config", "question", "exact_match", "token_f1", "rouge_l",
+        "id", "config", "question", "token_f1", "rouge_l",
         "bert_score_f1", "context_precision", "context_recall", "faithfulness",
         "answer_relevancy", "retrieval_seconds", "generation_seconds",
         "evaluation_error",

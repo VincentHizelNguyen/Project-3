@@ -97,10 +97,10 @@ def read_existing(path):
 
 def is_complete_result(row):
     """A question is checkpointed only when every required metric is valid."""
-    if str(row.get("error") or "").strip():
-        return False
-    if str(row.get("evaluation_error") or "").strip():
-        return False
+    for error_column in ("error", "evaluation_error"):
+        error_value = row.get(error_column)
+        if error_value is not None and not pd.isna(error_value) and str(error_value).strip():
+            return False
     for column in METRIC_COLUMNS:
         value = row.get(column)
         if pd.isna(value):

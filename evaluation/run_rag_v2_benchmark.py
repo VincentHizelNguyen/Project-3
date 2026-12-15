@@ -84,9 +84,15 @@ def read_existing(path):
     if not path.exists():
         return pd.DataFrame(columns=RESULT_COLUMNS)
     try:
-        return pd.read_csv(path, encoding="utf-8-sig")
+        data = pd.read_csv(path, encoding="utf-8-sig")
     except pd.errors.EmptyDataError:
         return pd.DataFrame(columns=RESULT_COLUMNS)
+    # Backward-compatible loading of checkpoints created before the expanded
+    # quality-metric columns were introduced.
+    for column in RESULT_COLUMNS:
+        if column not in data.columns:
+            data[column] = None
+    return data[RESULT_COLUMNS]
 
 
 def save_summary():

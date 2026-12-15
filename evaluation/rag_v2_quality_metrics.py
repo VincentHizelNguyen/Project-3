@@ -92,7 +92,7 @@ def judge_rag_quality(client, question, reference, answer, contexts):
     # first JSON object, then validate it strictly before accepting any scores.
     candidate = raw
     if candidate.startswith("```"):
-        candidate = re.sub(r"^\\```(?:json)?\\s*|\\s*\\```$", "", candidate,
+        candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", candidate,
                            flags=re.IGNORECASE).strip()
     try:
         result = json.loads(candidate)

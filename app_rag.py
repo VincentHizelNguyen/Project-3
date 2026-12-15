@@ -3,7 +3,6 @@ import uuid
 from pathlib import Path
 
 import gradio as gr
-from dotenv import load_dotenv
 from groq import Groq
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
@@ -15,9 +14,8 @@ from rag.retrieval import DenseRetriever, HybridRetriever
 from rag.memory import ConversationMemory
 from rag.generation import generate_answer
 
-load_dotenv(ROOT / ".env")
 if not os.getenv("GROQ_API_KEY"):
-    raise RuntimeError("Missing GROQ_API_KEY in .env")
+    raise RuntimeError("Missing GROQ_API_KEY in .env.rag.example")
 
 KB_PATHS = {
     "Original": ROOT / "knowledge-base",

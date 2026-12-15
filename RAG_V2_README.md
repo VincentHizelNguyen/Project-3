@@ -33,7 +33,7 @@ Project-3/
 ├── requirements.txt                   # Existing V1 dependencies
 ├── requirements-rag.txt               # V2 dependencies
 ├── .env.example
-└── .env.rag.example                   # Local-only environment file (git-ignored)
+├── .env.rag.example                   # Local-only environment file (git-ignored)
 ├── bo_200_cau_hoi_va_tra_loi_du_hoc_Han_Quoc.xlsx
 ├── knowledge-base/                    # Original knowledge base
 ├── knowledge-base - update/            # Updated knowledge base

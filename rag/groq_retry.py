@@ -84,7 +84,8 @@ def groq_call_with_quota_retry(call, operation="Groq request"):
             if remaining <= 0 or wait_for > remaining:
                 raise QuotaWaitExceeded(
                     f"{operation}: quota still unavailable after {waited:.0f}s; "
-                    f"checkpoint is safe. Last error: {message[:500]}",\n                    retry_after_seconds=reset_after) from exc
+                    f"checkpoint is safe. Last error: {message[:500]}",
+                    retry_after_seconds=reset_after) from exc
             print(f"[quota] {operation}: rate limit/quota detected (attempt {attempt}); "
                   f"waiting {wait_for:.0f}s ({reason}); budget {max_wait}s, used {waited:.0f}s.",
                   flush=True)

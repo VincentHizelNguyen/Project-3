@@ -122,7 +122,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MAX_QUESTIONS: ${{ inputs.max_questions }}
           TOKENIZERS_PARALLELISM: "false"
-          GROQ_MAX_WAIT_SECONDS: "34500"
+          GROQ_MAX_WAIT_SECONDS: "14400"
           GROQ_QUOTA_POLL_SECONDS: "30"
         run: |
           set -uo pipefail
@@ -148,20 +148,6 @@ jobs:
       - name: Clear resume marker after successful benchmark
         if: success()
         run: rm -f evaluation/results/rag_v2/.resume_after
-
-      - name: Queue automatic continuation after quota wait budget
-        if: always() && steps.benchmark.outputs.quota_deferred == 'true'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "rag-v2-benchmark.yml",
-              ref: "feature/rag-architecture-v2",
-              inputs: { max_questions: "200" }
-            });
-            core.info("Queued another 200-question resume run. The concurrency group starts it after this run exits; CSV checkpoints are committed first.");
 
       - name: Commit benchmark results to feature branch
         if: always()

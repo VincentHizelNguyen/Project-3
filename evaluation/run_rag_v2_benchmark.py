@@ -28,6 +28,9 @@ from rag.chunking import chunk_documents
 from rag.vector_store import VectorStore
 from rag.retrieval import DenseRetriever, HybridRetriever
 from rag.generation import generate_answer
+from evaluation.rag_v2_quality_metrics import (
+    rouge_l_f1, create_bert_scorer, bert_score_f1, judge_rag_quality,
+)
 
 load_dotenv(ROOT / ".env")
 DATASET = ROOT / "bo_200_cau_hoi_va_tra_loi_du_hoc_Han_Quoc.xlsx"
@@ -39,8 +42,10 @@ KB_PATHS = {
 CONFIGS = [(kb, method) for kb in ("original", "updated") for method in ("dense", "hybrid")]
 RESULT_COLUMNS = [
     "id", "kb", "method", "question", "reference_answer", "generated_answer",
-    "retrieved_sources", "retrieval_seconds", "generation_seconds",
-    "total_seconds", "exact_match", "token_f1", "error",
+    "retrieved_sources", "retrieved_contexts", "retrieval_seconds", "generation_seconds",
+    "total_seconds", "exact_match", "token_f1", "rouge_l", "bert_score_f1",
+    "context_precision", "context_recall", "faithfulness", "answer_relevancy",
+    "evaluation_error", "error",
 ]
 
 
@@ -94,14 +99,27 @@ def save_summary():
         valid = data[data["error"].fillna("").astype(str).eq("")]
         if valid.empty:
             continue
-        for col in ("exact_match", "token_f1", "retrieval_seconds", "generation_seconds", "total_seconds"):
-            valid[col] = pd.to_numeric(valid[col], errors="coerce")
+        metric_columns = (
+            "exact_match", "token_f1", "rouge_l", "bert_score_f1",
+            "context_precision", "context_recall", "faithfulness",
+            "answer_relevancy", "retrieval_seconds", "generation_seconds",
+            "total_seconds",
+        )
+        for col in metric_columns:
+            if col in valid.columns:
+                valid[col] = pd.to_numeric(valid[col], errors="coerce")
         summaries.append({
             "kb": kb,
             "method": method,
             "questions": int(valid["id"].nunique()),
             "exact_match_rate": valid["exact_match"].mean(),
             "token_f1": valid["token_f1"].mean(),
+            "rouge_l": valid["rouge_l"].mean(),
+            "bert_score_f1": valid["bert_score_f1"].mean(),
+            "context_precision": valid["context_precision"].mean(),
+            "context_recall": valid["context_recall"].mean(),
+            "faithfulness": valid["faithfulness"].mean(),
+            "answer_relevancy": valid["answer_relevancy"].mean(),
             "retrieval_seconds_avg": valid["retrieval_seconds"].mean(),
             "generation_seconds_avg": valid["generation_seconds"].mean(),
             "total_seconds_avg": valid["total_seconds"].mean(),
@@ -142,6 +160,8 @@ def main():
     print("Loading shared embedding and reranker models...")
     embedder = SentenceTransformer(settings.embedding_model)
     reranker = CrossEncoder(settings.reranker_model)
+    print("Loading Vietnamese BERTScore model...")
+    bert_scorer = create_bert_scorer()
     resources = {}
 
     for kb, path in KB_PATHS.items():
@@ -191,13 +211,40 @@ def main():
                         [h.get("metadata", {}).get("source", "") for h in hits],
                         ensure_ascii=False,
                     ),
+                    "retrieved_contexts": json.dumps(
+                        [h.get("text", "") for h in hits],
+                        ensure_ascii=False,
+                    ),
                     "retrieval_seconds": retrieval_seconds,
                     "generation_seconds": generation_seconds,
                     "total_seconds": time.perf_counter() - started,
                     "exact_match": exact_match(generated, reference),
                     "token_f1": token_f1(generated, reference),
+                    "rouge_l": rouge_l_f1(generated, reference),
+                    "bert_score_f1": bert_score_f1(
+                        bert_scorer, generated, reference
+                    ),
+                    "context_precision": None,
+                    "context_recall": None,
+                    "faithfulness": None,
+                    "answer_relevancy": None,
+                    "evaluation_error": "",
                     "error": "",
                 }
+                try:
+                    judge_scores = judge_rag_quality(
+                        client, question, reference, generated,
+                        [h.get("text", "") for h in hits],
+                    )
+                    record.update(judge_scores)
+                except Exception as judge_exc:
+                    record["evaluation_error"] = (
+                        f"{type(judge_exc).__name__}: {judge_exc}"
+                    )
+                    print(
+                        f"[{kb}/{method}] WARNING: LLM quality judge failed: "
+                        f"{record['evaluation_error']}"
+                    )
                 existing = pd.concat([existing, pd.DataFrame([record])], ignore_index=True)
                 existing.to_csv(path, index=False, encoding="utf-8-sig")
                 done_ids.add(question_id)

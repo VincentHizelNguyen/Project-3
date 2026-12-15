@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 from groq import Groq
+from rag.groq_retry import QuotaWaitExceeded
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from rag.config import ROOT, settings
@@ -264,6 +265,8 @@ def main():
                         [h.get("text", "") for h in hits],
                     )
                     record.update(judge_scores)
+                except QuotaWaitExceeded:
+                    raise
                 except Exception as judge_exc:
                     record["evaluation_error"] = (
                         f"{type(judge_exc).__name__}: {judge_exc}"
@@ -290,6 +293,9 @@ def main():
                 print(f"\nSTOPPED at [{kb}/{method}] question ID {question_id}: {type(exc).__name__}: {exc}")
                 print("Completed rows are saved. Fix quota/network issue and rerun the SAME command; successful IDs will be skipped.")
                 save_summary()
+                if isinstance(exc, QuotaWaitExceeded):
+                    print("Quota wait budget reached. Workflow will queue a continuation; successful IDs remain checkpointed.")
+                    return 75
                 return 1
 
     save_summary()

@@ -1,17 +1,28 @@
-"""Quota-aware retry helper for Groq API calls."""
+"""Quota-aware Groq client with ordered API-key rotation.
+
+Set GROQ_API_KEY_1 ... GROQ_API_KEY_10 in the environment. A legacy
+GROQ_API_KEY is accepted as a single-key fallback.
+"""
 import email.utils
 import os
 import re
+import threading
 import time
 from datetime import datetime, timezone
+from types import SimpleNamespace
+
+from groq import Groq
+
 
 class QuotaWaitExceeded(RuntimeError):
-    """Quota is still unavailable when this job's safe wait budget expires."""
+    """All configured keys were quota-limited for the current request."""
     def __init__(self, message, retry_after_seconds=None):
         super().__init__(message)
         self.retry_after_seconds = retry_after_seconds
 
+
 _DURATION = re.compile(r"(?:(\d+(?:\.\d+)?)\s*h)?\s*(?:(\d+(?:\.\d+)?)\s*m)?\s*(?:(\d+(?:\.\d+)?)\s*s)?", re.I)
+
 
 def _duration_seconds(value):
     if value is None:
@@ -31,6 +42,7 @@ def _duration_seconds(value):
             return max(0.0, (target - datetime.now(timezone.utc)).total_seconds())
         except (TypeError, ValueError, OverflowError):
             return None
+
 
 def _quota_details(exc):
     status = getattr(exc, "status_code", None)
@@ -61,35 +73,96 @@ def _quota_details(exc):
                               60 if unit.startswith(("m", "min")) else 1)
     return True, reset, message
 
+
+class _CompletionsProxy:
+    def __init__(self, owner):
+        self._owner = owner
+
+    def create(self, *args, **kwargs):
+        return self._owner._create_with_rotation(*args, **kwargs)
+
+
+class RotatingGroqClient:
+    """Drop-in proxy for the chat.completions.create surface used by this project.
+
+    Each request tries keys in round-robin order. A quota response advances to
+    the next key. Each key is tried at most once for one request; if every key
+    is quota-limited, raise QuotaWaitExceeded so the benchmark checkpoints and
+    stops instead of spinning indefinitely.
+    """
+
+    def __init__(self, api_keys, timeout=90.0):
+        keys = [str(key).strip() for key in api_keys if str(key or "").strip()]
+        if not keys:
+            raise RuntimeError(
+                "No Groq API keys configured. Add GROQ_API_KEY_1 ... GROQ_API_KEY_10."
+            )
+        # Preserve order while removing accidental duplicate secrets.
+        keys = list(dict.fromkeys(keys))
+        self._clients = [
+            Groq(api_key=key, timeout=timeout, max_retries=0) for key in keys
+        ]
+        self._cursor = 0
+        self._lock = threading.Lock()
+        self.key_count = len(self._clients)
+        self.chat = SimpleNamespace(
+            completions=_CompletionsProxy(self)
+        )
+
+    @classmethod
+    def from_env(cls, timeout=90.0):
+        keys = [
+            os.getenv(f"GROQ_API_KEY_{index}", "")
+            for index in range(1, 11)
+        ]
+        if not any(key.strip() for key in keys if key):
+            keys = [os.getenv("GROQ_API_KEY", "")]
+        return cls(keys, timeout=timeout)
+
+    def _create_with_rotation(self, *args, **kwargs):
+        with self._lock:
+            start = self._cursor
+        quota_errors = []
+        for offset in range(self.key_count):
+            index = (start + offset) % self.key_count
+            try:
+                response = self._clients[index].chat.completions.create(
+                    *args, **kwargs
+                )
+                with self._lock:
+                    self._cursor = (index + 1) % self.key_count
+                print(
+                    f"[quota] Groq request succeeded using configured key "
+                    f"{index + 1}/{self.key_count}.",
+                    flush=True,
+                )
+                return response
+            except Exception as exc:
+                is_quota, reset_after, message = _quota_details(exc)
+                if not is_quota:
+                    raise
+                quota_errors.append((index, reset_after, message))
+                print(
+                    f"[quota] Configured key {index + 1}/{self.key_count} "
+                    "is quota-limited; trying the next key.",
+                    flush=True,
+                )
+
+        # All keys were attempted and quota-limited for this API request.
+        reset_values = [item[1] for item in quota_errors if item[1] is not None]
+        retry_after = min(reset_values) if reset_values else None
+        attempted = ", ".join(str(index + 1) for index, _, _ in quota_errors)
+        last_message = quota_errors[-1][2][:400] if quota_errors else "unknown quota error"
+        raise QuotaWaitExceeded(
+            f"All {self.key_count} configured Groq keys are quota-limited "
+            f"for this request (tried keys: {attempted}). Last error: {last_message}",
+            retry_after_seconds=retry_after,
+        )
+
+
 def groq_call_with_quota_retry(call, operation="Groq request"):
-    max_wait = max(60, int(os.getenv("GROQ_MAX_WAIT_SECONDS", "14400")))
-    interval = max(5, int(os.getenv("GROQ_QUOTA_POLL_SECONDS", "30")))
-    waited = 0.0
-    attempt = 0
-    while True:
-        attempt += 1
-        try:
-            return call()
-        except Exception as exc:
-            is_quota, reset_after, message = _quota_details(exc)
-            if not is_quota:
-                raise
-            if reset_after is not None:
-                wait_for = max(1.0, reset_after + 2.0)
-                reason = f"server reset hint: {reset_after:.1f}s"
-            else:
-                wait_for = min(interval, 300)
-                reason = f"reset time unavailable; polling in {wait_for:.0f}s"
-            remaining = max_wait - waited
-            if remaining <= 0 or wait_for > remaining:
-                raise QuotaWaitExceeded(
-                    f"{operation}: quota still unavailable after {waited:.0f}s; "
-                    f"checkpoint is safe. Last error: {message[:500]}",
-                    retry_after_seconds=reset_after) from exc
-            print(f"[quota] {operation}: rate limit/quota detected (attempt {attempt}); "
-                  f"waiting {wait_for:.0f}s ({reason}); budget {max_wait}s, used {waited:.0f}s.",
-                  flush=True)
-            time.sleep(wait_for)
-            waited += wait_for
-            if reset_after is None:
-                interval = min(interval * 2, 300)
+    """Keep compatibility with existing call sites; key rotation happens in the client."""
+    try:
+        return call()
+    except QuotaWaitExceeded as exc:
+        raise QuotaWaitExceeded(f"{operation}: {exc}", exc.retry_after_seconds) from exc

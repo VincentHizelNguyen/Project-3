@@ -160,7 +160,11 @@ def main():
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     print(f"Batch: workbook rows {args.start}–{args.start + len(batch) - 1} ({len(batch)} questions)")
-    client = Groq(api_key=os.environ["GROQ_API_KEY"])
+    client = Groq(
+        api_key=os.environ["GROQ_API_KEY"],
+        max_retries=5,
+        timeout=90.0,
+    )
     print("Loading shared embedding and reranker models...")
     embedder = SentenceTransformer(settings.embedding_model)
     reranker = CrossEncoder(settings.reranker_model)

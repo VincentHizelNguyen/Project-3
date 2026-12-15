@@ -18,7 +18,6 @@ import unicodedata
 from pathlib import Path
 
 import pandas as pd
-from dotenv import load_dotenv
 from groq import Groq
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
@@ -32,7 +31,6 @@ from evaluation.rag_v2_quality_metrics import (
     rouge_l_f1, create_bert_scorer, bert_score_f1, judge_rag_quality,
 )
 
-load_dotenv(ROOT / ".env")
 DATASET = ROOT / "bo_200_cau_hoi_va_tra_loi_du_hoc_Han_Quoc.xlsx"
 RESULTS = ROOT / "evaluation" / "results" / "rag_v2"
 KB_PATHS = {
@@ -144,7 +142,7 @@ def main():
     if args.start < 1 or args.limit < 0:
         parser.error("--start must be >= 1 and --limit must be >= 0")
     if not os.getenv("GROQ_API_KEY"):
-        raise RuntimeError("GROQ_API_KEY missing from project .env")
+        raise RuntimeError("GROQ_API_KEY missing from project .env.rag.example")
     if not DATASET.exists():
         raise FileNotFoundError(DATASET)
 

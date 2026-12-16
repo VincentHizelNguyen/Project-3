@@ -216,14 +216,27 @@ st.caption(
     "Nhóm này đo mức độ giống nhau giữa câu trả lời sinh và reference. "
     "Kết quả chịu ảnh hưởng bởi cách diễn đạt và mức độ cập nhật của đáp án tham chiếu."
 )
-render_grouped_chart(summary, REFERENCE_METRICS, "So sánh các metric tham chiếu", details=details)
+method_comparison = (
+    summary.groupby("method", as_index=False)[list(QUALITY_METRICS)]
+    .mean(numeric_only=True)
+)
+method_comparison["config"] = method_comparison["method"].map(
+    {"dense": "Dense", "hybrid": "Hybrid"}
+)
+render_grouped_chart(
+    method_comparison, REFERENCE_METRICS,
+    "So sánh Dense và Hybrid theo metric tham chiếu", details=details
+)
 
 st.markdown("### 2.2. Chất lượng RAG (LLM Judge)")
 st.caption(
     "Nhóm này xem xét độ liên quan của context, mức độ bao phủ thông tin, "
     "tính bám nguồn của câu trả lời và mức độ trả lời đúng trọng tâm."
 )
-render_grouped_chart(summary, RAG_METRICS, "So sánh các metric chất lượng RAG", details=details)
+render_grouped_chart(
+    method_comparison, RAG_METRICS,
+    "So sánh Dense và Hybrid theo metric chất lượng RAG", details=details
+)
 
 st.subheader("3. Thời gian xử lý")
 st.caption("Các biểu đồ latency dùng giây; cột thấp hơn là nhanh hơn.")

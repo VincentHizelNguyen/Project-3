@@ -213,9 +213,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-          echo "A new resumable benchmark run has been dispatched."
-
-
   resume-after-quota:
     needs: benchmark
     if: always() && needs.benchmark.outputs.quota_exhausted == 'true'

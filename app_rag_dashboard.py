@@ -175,6 +175,89 @@ st.set_page_config(
     page_icon="📊",
     layout="wide",
 )
+
+st.markdown(
+    """
+    <style>
+    :root {
+        --ink: #172b4d;
+        --muted: #64748b;
+        --line: #d8e0ea;
+        --paper: #f5f7fa;
+        --panel: #ffffff;
+        --accent: #245b83;
+    }
+    .stApp {
+        background: var(--paper);
+        color: var(--ink);
+    }
+    .block-container {
+        max-width: 1440px;
+        padding-top: 2.2rem;
+        padding-bottom: 3rem;
+    }
+    h1, h2, h3 {
+        color: var(--ink) !important;
+        letter-spacing: -0.025em;
+    }
+    h1 {
+        font-weight: 750 !important;
+        padding-bottom: .55rem;
+        border-bottom: 2px solid var(--line);
+    }
+    h2 {
+        margin-top: 2rem !important;
+        padding-bottom: .45rem;
+        border-bottom: 1px solid var(--line);
+        font-weight: 700 !important;
+    }
+    h3 {
+        font-weight: 650 !important;
+    }
+    [data-testid="stMetric"] {
+        padding: .35rem .15rem;
+    }
+    [data-testid="stMetricLabel"] {
+        color: var(--muted) !important;
+        font-size: .86rem !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stMetricValue"] {
+        color: var(--accent) !important;
+        font-weight: 750 !important;
+        letter-spacing: -.035em;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(23, 43, 77, .035);
+    }
+    [data-testid="stDataFrame"] {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--panel);
+    }
+    [data-testid="stExpander"] {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--panel);
+    }
+    [data-testid="stCaptionContainer"] {
+        color: var(--muted);
+    }
+    [data-testid="stSidebar"] {
+        background: #eef2f7;
+        border-right: 1px solid var(--line);
+    }
+    div[data-testid="stAlert"] {
+        border-radius: 10px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 st.title("Dashboard đánh giá Knowledge Base")
 st.caption(
     "So sánh Dense/Hybrid trên Knowledge Base Original và Updated. "
@@ -198,9 +281,12 @@ summary = summary.copy()
 summary["questions"] = pd.to_numeric(summary.get("questions"), errors="coerce")
 completed = int(summary["questions"].min()) if "questions" in summary else 0
 k1, k2, k3 = st.columns(3)
-k1.metric("Cấu hình có dữ liệu", f"{len(summary)}/4")
-k2.metric("Số câu hoàn tất/cấu hình", str(completed))
-k3.metric("Tổng lượt đánh giá", str(int(summary["questions"].sum())) if "questions" in summary else "—")
+with k1.container(border=True):
+    st.metric("Cấu hình có dữ liệu", f"{len(summary)}/4")
+with k2.container(border=True):
+    st.metric("Số câu hoàn tất/cấu hình", str(completed))
+with k3.container(border=True):
+    st.metric("Tổng lượt đánh giá", str(int(summary["questions"].sum())) if "questions" in summary else "—")
 
 st.subheader("1. Bảng tổng quan")
 columns = ["config", "questions"] + [m for m in QUALITY_METRICS if m in summary]
@@ -286,7 +372,8 @@ for method, method_label in (("dense", "Dense"), ("hybrid", "Hybrid")):
         ):
             if metric in pair and pd.notna(pair.loc["updated", metric]) and pd.notna(pair.loc["original", metric]):
                 delta = float(pair.loc["updated", metric] - pair.loc["original", metric])
-                col.metric(title, f"{delta * 100:+.2f}%")
+                with col.container(border=True):
+                st.metric(title, f"{delta * 100:+.2f}%")
         st.caption(
             "Các giá trị hiển thị là mức chênh lệch theo điểm phần trăm, tính bằng "
             "(Updated − Original) × 100. Số dương thể hiện metric tăng ở Updated."

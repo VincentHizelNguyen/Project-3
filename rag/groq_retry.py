@@ -159,16 +159,40 @@ class RotatingGroqClient:
                     flush=True,
                 )
 
-        # All keys were attempted and quota-limited for this API request.
-        reset_values = [item[1] for item in quota_errors if item[1] is not None]
-        retry_after = min(reset_values) if reset_values else None
-        attempted = ", ".join(str(index + 1) for index, _, _ in quota_errors)
-        last_message = quota_errors[-1][2][:400] if quota_errors else "unknown quota error"
-        raise QuotaWaitExceeded(
-            f"All {self.key_count} configured Groq keys are quota-limited "
-            f"for this request (tried keys: {attempted}). Last error: {last_message}",
-            retry_after_seconds=retry_after,
+        # All configured keys are exhausted. Wait specifically for key 1,
+        # then resume the pending request on key 1. Do not rotate to keys 2-10
+        # during this waiting phase: key 1 is the designated restart key.
+        key1_error = next(
+            (item for item in quota_errors if item[0] == 0),
+            quota_errors[0] if quota_errors else (0, None, "unknown quota error"),
         )
+        while True:
+            reset_after = key1_error[1]
+            wait_seconds = max(60.0, float(reset_after or 3600.0) + 30.0)
+            print(
+                f"[quota] All {self.key_count} keys are exhausted. "
+                f"Waiting {wait_seconds:.0f}s, then retrying key 1.",
+                flush=True,
+            )
+            time.sleep(wait_seconds)
+            try:
+                response = self._clients[0].chat.completions.create(*args, **kwargs)
+                with self._lock:
+                    self._cursor = 0
+                print(
+                    "[quota] Key 1 is available again; resuming benchmark on key 1.",
+                    flush=True,
+                )
+                return response
+            except Exception as exc:
+                is_quota, reset_after, message = _quota_details(exc)
+                if not is_quota:
+                    raise
+                key1_error = (0, reset_after, message)
+                print(
+                    "[quota] Key 1 is still quota-limited; will check key 1 again.",
+                    flush=True,
+                )
 
 
 def groq_call_with_quota_retry(call, operation="Groq request"):

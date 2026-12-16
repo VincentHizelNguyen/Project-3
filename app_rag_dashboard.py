@@ -111,7 +111,36 @@ def metric_insight(summary, metric, label, is_time=False):
     )
 
 
-def render_grouped_chart(data, metric_definitions, title, y_label="Điểm"):
+def hybrid_dense_insight(details, metric, label):
+    """Compare Hybrid and Dense on paired questions, pooling both KB test sets."""
+    required = {"id", "method", "kb", metric}
+    if details.empty or not required.issubset(details.columns):
+        return "Chưa đủ dữ liệu ghép cặp để so sánh Hybrid và Dense."
+    paired = details[details["method"].isin(["dense", "hybrid"])][
+        ["id", "kb", "method", metric]
+    ].copy()
+    paired[metric] = pd.to_numeric(paired[metric], errors="coerce")
+    paired = paired.pivot_table(
+        index=["kb", "id"], columns="method", values=metric, aggfunc="mean"
+    ).dropna(subset=["dense", "hybrid"])
+    if paired.empty:
+        return "Chưa đủ dữ liệu ghép cặp để so sánh Hybrid và Dense."
+    delta = paired["hybrid"] - paired["dense"]
+    wins = int((delta > 1e-9).sum())
+    losses = int((delta < -1e-9).sum())
+    ties = int((delta.abs() <= 1e-9).sum())
+    mean_delta = float(delta.mean())
+    direction = "cao hơn" if mean_delta >= 0 else "thấp hơn"
+    return (
+        f"Hybrid {direction} Dense trung bình {abs(mean_delta):.3f} điểm. "
+        f"Xét {len(delta)} cặp câu hỏi, Hybrid tốt hơn ở {wins} cặp, "
+        f"Dense tốt hơn ở {losses} cặp và {ties} cặp bằng điểm. "
+        f"Đây là so sánh trực tiếp trên cùng câu hỏi, giúp nhìn rõ lợi thế thực tế "
+        f"của hai chiến lược retrieval theo metric {label}."
+    )
+
+
+def render_grouped_chart(data, metric_definitions, title, y_label="Điểm", details=None):
     available = [metric for metric in metric_definitions if metric in data]
     if not available:
         st.info(f"Chưa có dữ liệu cho {title}.")
@@ -128,7 +157,10 @@ def render_grouped_chart(data, metric_definitions, title, y_label="Điểm"):
             label, help_text = metric_definitions[metric]
             st.markdown(f"**{label}**")
             st.caption(help_text)
-            st.write(metric_insight(data, metric, label))
+            if details is not None:
+                st.write(hybrid_dense_insight(details, metric, label))
+            else:
+                st.write(metric_insight(data, metric, label))
 
 
 st.set_page_config(
@@ -184,14 +216,14 @@ st.caption(
     "Nhóm này đo mức độ giống nhau giữa câu trả lời sinh và reference. "
     "Kết quả chịu ảnh hưởng bởi cách diễn đạt và mức độ cập nhật của đáp án tham chiếu."
 )
-render_grouped_chart(summary, REFERENCE_METRICS, "So sánh các metric tham chiếu")
+render_grouped_chart(summary, REFERENCE_METRICS, "So sánh các metric tham chiếu", details=details)
 
 st.markdown("### 2.2. Chất lượng RAG (LLM Judge)")
 st.caption(
     "Nhóm này xem xét độ liên quan của context, mức độ bao phủ thông tin, "
     "tính bám nguồn của câu trả lời và mức độ trả lời đúng trọng tâm."
 )
-render_grouped_chart(summary, RAG_METRICS, "So sánh các metric chất lượng RAG")
+render_grouped_chart(summary, RAG_METRICS, "So sánh các metric chất lượng RAG", details=details)
 
 st.subheader("3. Thời gian xử lý")
 st.caption("Các biểu đồ latency dùng giây; cột thấp hơn là nhanh hơn.")
@@ -204,19 +236,19 @@ if metric in summary:
         st.caption("**Insight:** " + metric_insight(summary, metric, TIME_METRICS[metric], is_time=True))
 
 st.subheader("4. Tác động của việc cập nhật Knowledge Base")
-st.warning(
-    "**Giới hạn quan trọng của benchmark:** Bộ 200 câu Q&A và đáp án tham chiếu được xây dựng "
-    "từ Knowledge Base Original. Vì vậy, phép so sánh hiện tại có lợi thế tham chiếu cho Original. "
-    "Khi Updated bổ sung/sửa thông tin, câu trả lời đúng theo dữ liệu mới có thể khác đáp án cũ "
-    "và bị Token F1/ROUGE-L/BERTScore đánh giá thấp. Context Recall cũng dùng reference làm căn cứ "
-    "xác định thông tin cần được bao phủ. Do đó, điểm Updated thấp hơn không đủ để kết luận "
-    "Knowledge Base Updated kém chính xác hơn."
+st.markdown(
+    "**Insight tổng quan:** Bộ 200 câu hỏi và đáp án tham chiếu được xây dựng từ Knowledge Base Original, "
+    "nên Original chính là mốc nội dung mà benchmark dùng để đối chiếu. Vì vậy, nhóm metric so khớp "
+    "đáp án phản ánh trực tiếp mức độ tái hiện tri thức theo bộ câu hỏi gốc; đây cũng là nền tảng để "
+    "nhận diện những thay đổi mà Knowledge Base Updated mang lại."
 )
 st.markdown(
-    "**Cách diễn giải khoa học:** kết quả hiện tại mô tả hiệu năng trên đúng bộ câu hỏi và "
-    "reference hiện có. Để đánh giá công bằng hơn, cần reference độc lập được rà soát chuyên gia, "
-    "phân loại câu hỏi theo thông tin không đổi/thay đổi/mới thêm/bị loại bỏ, và báo cáo độ bất định "
-    "(ví dụ bootstrap confidence interval) thay vì chỉ so sánh điểm trung bình."
+    "**Ý nghĩa khi so sánh:** Original cho biết hệ thống tái hiện tốt đến đâu bộ tri thức đã dùng "
+    "để xây dựng câu hỏi; Updated cho thấy hệ thống phản hồi ra sao khi kho tri thức được cập nhật. "
+    "Nếu điểm so khớp reference giảm nhưng Faithfulness vẫn duy trì cao, điều đó cho thấy câu trả lời "
+    "vẫn bám sát context được truy xuất, trong khi nội dung trả lời có thể đã dịch chuyển so với "
+    "đáp án gốc. Vì thế, cần đọc đồng thời nhóm metric so khớp reference và nhóm metric chất lượng RAG "
+    "để thấy đầy đủ tác động của cập nhật dữ liệu."
 )
 
 for method, method_label in (("dense", "Dense"), ("hybrid", "Hybrid")):

@@ -6,7 +6,7 @@ on:
       max_questions:
         description: "How many questions to process (1-200)"
         required: true
-        default: "50"
+        default: "200"
         type: string
   workflow_call:
     inputs:
@@ -147,6 +147,7 @@ jobs:
 
       - name: Run benchmark in batches of 10
         id: benchmark
+        timeout-minutes: 220
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MAX_QUESTIONS: ${{ inputs.max_questions }}

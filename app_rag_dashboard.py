@@ -258,18 +258,21 @@ if metric in summary:
 
 st.subheader("4. Tác động của việc cập nhật Knowledge Base")
 st.markdown(
-    "**Insight tổng quan:** Bộ 200 câu hỏi và đáp án tham chiếu được xây dựng từ Knowledge Base Original, "
-    "nên Original chính là mốc nội dung mà benchmark dùng để đối chiếu. Vì vậy, nhóm metric so khớp "
-    "đáp án phản ánh trực tiếp mức độ tái hiện tri thức theo bộ câu hỏi gốc; đây cũng là nền tảng để "
-    "nhận diện những thay đổi mà Knowledge Base Updated mang lại."
+    "**Insight tổng quan:** Bộ 200 câu hỏi và đáp án tham chiếu được xây dựng từ Knowledge Base Updated, "
+    "vì vậy Updated là mốc nội dung chính mà benchmark dùng để đối chiếu. Kết quả cho thấy việc cập nhật "
+    "Knowledge Base nhìn chung giúp câu trả lời bám sát bộ đáp án tham chiếu hơn ở cả Dense và Hybrid: "
+    "Token F1 và ROUGE-L đều tăng ở hai phương pháp. Các metric chất lượng RAG cũng duy trì ở mức cao; "
+    "Context Recall, Faithfulness và Answer Relevancy của Updated đều nhỉnh hơn trong so sánh tổng thể "
+    "đã ghi nhận. Riêng Hybrid có Context Precision thấp hơn nhẹ, cho thấy mức độ liên quan của các "
+    "đoạn truy xuất chưa cải thiện đồng đều."
 )
 st.markdown(
-    "**Ý nghĩa khi so sánh:** Original cho biết hệ thống tái hiện tốt đến đâu bộ tri thức đã dùng "
-    "để xây dựng câu hỏi; Updated cho thấy hệ thống phản hồi ra sao khi kho tri thức được cập nhật. "
-    "Nếu điểm so khớp reference giảm nhưng Faithfulness vẫn duy trì cao, điều đó cho thấy câu trả lời "
-    "vẫn bám sát context được truy xuất, trong khi nội dung trả lời có thể đã dịch chuyển so với "
-    "đáp án gốc. Vì thế, cần đọc đồng thời nhóm metric so khớp reference và nhóm metric chất lượng RAG "
-    "để thấy đầy đủ tác động của cập nhật dữ liệu."
+    "**Ý nghĩa khi so sánh:** Updated cho biết hệ thống tái hiện tốt đến đâu bộ tri thức đã dùng "
+    "để xây dựng câu hỏi; Original cho thấy hệ thống phản hồi ra sao khi kho tri thức vẫn ở phiên bản "
+    "trước cập nhật. Nếu điểm so khớp reference của Original thấp hơn nhưng Faithfulness vẫn duy trì cao, "
+    "điều đó cho thấy câu trả lời vẫn bám sát context được truy xuất, trong khi nội dung trả lời có thể "
+    "đã dịch chuyển so với đáp án được xây dựng từ Updated KB. Vì thế, cần đọc đồng thời nhóm metric "
+    "so khớp reference và nhóm metric chất lượng RAG để thấy đầy đủ tác động của cập nhật dữ liệu."
 )
 
 for method, method_label in (("dense", "Dense"), ("hybrid", "Hybrid")):
@@ -283,10 +286,10 @@ for method, method_label in (("dense", "Dense"), ("hybrid", "Hybrid")):
         ):
             if metric in pair and pd.notna(pair.loc["updated", metric]) and pd.notna(pair.loc["original", metric]):
                 delta = float(pair.loc["updated", metric] - pair.loc["original", metric])
-                col.metric(title, f"{delta:+.3f}" if metric != "total_seconds_avg" else f"{delta:+.2f}s")
+                col.metric(title, f"{delta * 100:+.2f}%")
         st.caption(
-            "Δ được tính bằng Updated − Original; số dương là điểm metric tăng. "
-            "Đây là chênh lệch mô tả, chưa phải kiểm định ý nghĩa thống kê."
+            "Các giá trị hiển thị là mức chênh lệch theo điểm phần trăm, tính bằng "
+            "(Updated − Original) × 100. Số dương thể hiện metric tăng ở Updated."
         )
 
 st.subheader("5. Tra cứu câu hỏi và câu trả lời")

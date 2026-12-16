@@ -142,7 +142,7 @@ jobs:
           # sequentially and skips completed IDs independently in each CSV.
           start = min(next_ids)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-              f.write(f"start_question={start}\\n")
+              f.write(f"start_question={start}\n")
           print(f"Starting sequential config processing at question {start}")
           PY
 

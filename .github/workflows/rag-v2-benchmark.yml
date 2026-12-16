@@ -17,7 +17,6 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: rag-v2-benchmark
@@ -25,8 +24,6 @@ concurrency:
 
 jobs:
   benchmark:
-    outputs:
-      quota_exhausted: ${{ steps.benchmark.outputs.all_keys_quota_exhausted }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -168,7 +165,6 @@ jobs:
             python -m evaluation.run_rag_v2_benchmark --start "$start" --limit "$limit"
             code=$?
             if [ "$code" -eq 75 ]; then
-              echo "all_keys_quota_exhausted=true" >> "$GITHUB_OUTPUT"
               exit 75
             elif [ "$code" -ne 0 ]; then
               exit "$code"
@@ -212,23 +208,3 @@ jobs:
           path: evaluation/results/rag_v2/
           if-no-files-found: warn
           retention-days: 30
-
-  resume-after-quota:
-    needs: benchmark
-    if: always() && needs.benchmark.outputs.quota_exhausted == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - name: Wait for Groq quota reset, then dispatch the same benchmark
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          echo "All configured Groq keys are quota-limited."
-          echo "The benchmark job has already committed and uploaded its checkpoint."
-          echo "Waiting 60 minutes before retrying. A fresh process starts with key 1."
-          sleep 3600
-          gh workflow run .github/workflows/rag-v2-benchmark.yml \
-            --ref feature/rag-architecture-v2 \
-            -f max_questions=200
-          echo "A new resumable benchmark run has been dispatched."

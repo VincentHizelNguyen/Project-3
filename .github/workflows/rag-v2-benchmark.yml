@@ -72,15 +72,90 @@ jobs:
           fi
           echo "Configured Groq API keys: $key_count"
 
+      - name: Detect earliest incomplete checkpoint
+        id: resume
+        env:
+          MAX_QUESTIONS: ${{ inputs.max_questions }}
+        run: |
+          python - <<'PY'
+          import math
+          import os
+          from pathlib import Path
+          import pandas as pd
+
+          results = Path("evaluation/results/rag_v2")
+          files = {
+              "original/dense": results / "dense_original.csv",
+              "original/hybrid": results / "hybrid_original.csv",
+              "updated/dense": results / "dense_updated.csv",
+              "updated/hybrid": results / "hybrid_updated.csv",
+          }
+          metrics = (
+              "token_f1", "rouge_l", "bert_score_f1",
+              "context_precision", "context_recall", "faithfulness",
+              "answer_relevancy",
+          )
+          maximum = int(os.environ["MAX_QUESTIONS"])
+
+          def complete(row):
+              answer = row.get("generated_answer")
+              if pd.isna(answer) or not str(answer).strip():
+                  return False
+              for col in ("error", "evaluation_error"):
+                  value = row.get(col)
+                  if not pd.isna(value) and str(value).strip():
+                      return False
+              for col in metrics:
+                  value = row.get(col)
+                  if pd.isna(value):
+                      return False
+                  try:
+                      if not math.isfinite(float(value)):
+                          return False
+                  except (TypeError, ValueError):
+                      return False
+              return True
+
+          next_ids = []
+          for config, path in files.items():
+              done = set()
+              if path.exists():
+                  df = pd.read_csv(path, encoding="utf-8-sig")
+                  required = {"id", "generated_answer", *metrics}
+                  missing = required - set(df.columns)
+                  if missing:
+                      raise ValueError(f"{path} missing columns: {sorted(missing)}")
+                  for _, row in df.iterrows():
+                      if complete(row):
+                          try:
+                              done.add(str(int(float(row["id"]))))
+                          except (TypeError, ValueError, OverflowError):
+                              continue
+              next_id = next(
+                  (qid for qid in range(1, maximum + 1) if str(qid) not in done),
+                  maximum + 1,
+              )
+              next_ids.append(next_id)
+              print(f"{config}: first incomplete question = {next_id}")
+
+          # One shared start is safe: the benchmark script processes configs
+          # sequentially and skips completed IDs independently in each CSV.
+          start = min(next_ids)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"start_question={start}\\n")
+          print(f"Starting sequential config processing at question {start}")
+          PY
+
       - name: Run benchmark in batches of 10
         id: benchmark
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MAX_QUESTIONS: ${{ inputs.max_questions }}
           TOKENIZERS_PARALLELISM: "false"
+          START_QUESTION: ${{ steps.resume.outputs.start_question }}
         run: |
           set -uo pipefail
-          start=1
+          start="$START_QUESTION"
           while [ "$start" -le "$MAX_QUESTIONS" ]; do
             limit=10
             remaining=$((MAX_QUESTIONS - start + 1))

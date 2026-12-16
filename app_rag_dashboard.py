@@ -373,7 +373,7 @@ for method, method_label in (("dense", "Dense"), ("hybrid", "Hybrid")):
             if metric in pair and pd.notna(pair.loc["updated", metric]) and pd.notna(pair.loc["original", metric]):
                 delta = float(pair.loc["updated", metric] - pair.loc["original", metric])
                 with col.container(border=True):
-                st.metric(title, f"{delta * 100:+.2f}%")
+                    st.metric(title, f"{delta * 100:+.2f}%")
         st.caption(
             "Các giá trị hiển thị là mức chênh lệch theo điểm phần trăm, tính bằng "
             "(Updated − Original) × 100. Số dương thể hiện metric tăng ở Updated."

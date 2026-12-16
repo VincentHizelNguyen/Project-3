@@ -3,6 +3,7 @@
 Reads only evaluation/results/rag_v2/*.csv. It does not run retrieval or call an LLM.
 """
 from pathlib import Path
+import re
 
 import pandas as pd
 import streamlit as st
@@ -35,8 +36,6 @@ RAG_METRICS = {
 QUALITY_METRICS = {**REFERENCE_METRICS, **RAG_METRICS}
 TIME_METRICS = {
     "retrieval_seconds_avg": "Retrieval latency (giây)",
-    "generation_seconds_avg": "Generation latency (giây)",
-    "total_seconds_avg": "Total latency (giây)",
 }
 
 
@@ -123,8 +122,8 @@ def render_grouped_chart(data, metric_definitions, title, y_label="Điểm"):
     chart = chart.rename(columns={metric: metric_definitions[metric][0] for metric in available})
     st.markdown(f"**{title}**")
     st.caption("Mỗi màu là một metric; trong mỗi cấu hình, các cột được đặt cạnh nhau để so sánh trực tiếp.")
-    st.bar_chart(chart, height=360, y_label=y_label)
-    with st.expander("Diễn giải metric và insight", expanded=True):
+    st.bar_chart(chart, height=360, y_label=y_label, horizontal=False, stack=False)
+    with st.expander("*Insight", expanded=True):
         for metric in available:
             label, help_text = metric_definitions[metric]
             st.markdown(f"**{label}**")
@@ -133,11 +132,11 @@ def render_grouped_chart(data, metric_definitions, title, y_label="Điểm"):
 
 
 st.set_page_config(
-    page_title="Korea Study · RAG V2 Dashboard",
+    page_title="Korea Study · Dashboard đánh giá Knowledge Base",
     page_icon="📊",
     layout="wide",
 )
-st.title("RAG V2 · Dashboard đánh giá Knowledge Base")
+st.title("Dashboard đánh giá Knowledge Base")
 st.caption(
     "So sánh Dense/Hybrid trên Knowledge Base Original và Updated. "
     "Dashboard đọc CSV benchmark đã lưu, không gọi Groq và không chạy lại đánh giá."
@@ -196,15 +195,13 @@ render_grouped_chart(summary, RAG_METRICS, "So sánh các metric chất lượng
 
 st.subheader("3. Thời gian xử lý")
 st.caption("Các biểu đồ latency dùng giây; cột thấp hơn là nhanh hơn.")
-time_available = [m for m in TIME_METRICS if m in summary]
-time_cols = st.columns(len(time_available) or 1)
-for col, metric in zip(time_cols, time_available):
-    with col:
-        chart_data = summary[["config", metric]].dropna().set_index("config")
-        if not chart_data.empty:
-            st.markdown(f"**{TIME_METRICS[metric]}**")
-            st.bar_chart(chart_data, y=metric, height=250, y_label="Giây")
-            st.caption("**Insight:** " + metric_insight(summary, metric, TIME_METRICS[metric], is_time=True))
+metric = "retrieval_seconds_avg"
+if metric in summary:
+    chart_data = summary[["config", metric]].dropna().set_index("config")
+    if not chart_data.empty:
+        st.markdown(f"**{TIME_METRICS[metric]}**")
+        st.bar_chart(chart_data, y=metric, height=250, y_label="Giây", horizontal=False)
+        st.caption("**Insight:** " + metric_insight(summary, metric, TIME_METRICS[metric], is_time=True))
 
 st.subheader("4. Tác động của việc cập nhật Knowledge Base")
 st.warning(
@@ -226,17 +223,16 @@ for method, method_label in (("dense", "Dense"), ("hybrid", "Hybrid")):
     pair = summary[summary["method"] == method].set_index("kb")
     if {"original", "updated"}.issubset(pair.index):
         st.markdown(f"**{method_label}: Updated so với Original**")
-        a, b, c = st.columns(3)
+        a, b = st.columns(2)
         for col, metric, title in (
             (a, "token_f1", "Δ Token F1"),
             (b, "faithfulness", "Δ Faithfulness"),
-            (c, "total_seconds_avg", "Δ Total latency"),
         ):
             if metric in pair and pd.notna(pair.loc["updated", metric]) and pd.notna(pair.loc["original", metric]):
                 delta = float(pair.loc["updated", metric] - pair.loc["original", metric])
                 col.metric(title, f"{delta:+.3f}" if metric != "total_seconds_avg" else f"{delta:+.2f}s")
         st.caption(
-            "Δ được tính bằng Updated − Original; số dương là tăng điểm (riêng latency là tăng thời gian). "
+            "Δ được tính bằng Updated − Original; số dương là điểm metric tăng. "
             "Đây là chênh lệch mô tả, chưa phải kiểm định ý nghĩa thống kê."
         )
 
@@ -261,9 +257,17 @@ else:
         for _, row in question_rows.sort_values(["kb", "method"]).iterrows():
             answer = row.get("generated_answer")
             answer = str(answer) if pd.notna(answer) and str(answer).strip() else "Không có câu trả lời."
+            # Remove inline source citations and any trailing source bibliography from the answer.
+            answer = re.sub(r"【[^】]*】", "", answer)
+            answer = re.sub(
+                r"(?im)^\s*(?:Nguồn tham khảo|Nguồn)\s*:\s*\n(?:\s*[-•].*(?:\n|$))*",
+                "",
+                answer,
+            ).strip()
+            answer = re.sub(r"\n{3,}", "\n\n", answer)
             record = {
                 "Cấu hình": row.get("config", "Không xác định"),
-                "Question ↓ Answer": f"Q: {selected_question}\n↓\nA: {answer}",
+                "Question ↓ Answer": f"{selected_question}\n↓ {answer}",
             }
             for metric, (label, _) in QUALITY_METRICS.items():
                 value = pd.to_numeric(pd.Series([row.get(metric)]), errors="coerce").iloc[0]
@@ -274,7 +278,8 @@ else:
             display_table,
             use_container_width=True,
             hide_index=True,
-            height=min(620, 110 + 150 * len(display_table)),
+            height=min(900, 180 + 230 * len(display_table)),
+            row_height=220,
             column_config={
                 "Question ↓ Answer": st.column_config.TextColumn(
                     "Question ↓ Answer", width="large"

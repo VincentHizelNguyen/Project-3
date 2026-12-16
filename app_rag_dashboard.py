@@ -176,84 +176,94 @@ st.set_page_config(
     layout="wide",
 )
 
+# Theme is controlled by the sidebar toggle and kept across Streamlit reruns.
+if "rag_dashboard_dark_mode" not in st.session_state:
+    st.session_state.rag_dashboard_dark_mode = False
+
+dark_mode = st.session_state.rag_dashboard_dark_mode
+if dark_mode:
+    theme = {
+        "ink": "#e6edf5", "muted": "#a6b3c2", "line": "#344256",
+        "paper": "#0b1220", "panel": "#151f2e", "accent": "#8fc7f2",
+        "sidebar": "#101a29",
+    }
+else:
+    theme = {
+        "ink": "#172b4d", "muted": "#64748b", "line": "#d8e0ea",
+        "paper": "#f5f7fa", "panel": "#ffffff", "accent": "#245b83",
+        "sidebar": "#eef2f7",
+    }
+
 st.markdown(
-    """
+    f"""
     <style>
-    :root {
-        --ink: #172b4d;
-        --muted: #64748b;
-        --line: #d8e0ea;
-        --paper: #f5f7fa;
-        --panel: #ffffff;
-        --accent: #245b83;
-    }
-    .stApp {
-        background: var(--paper);
-        color: var(--ink);
-    }
-    .block-container {
+    :root {{
+        --ink: {theme["ink"]};
+        --muted: {theme["muted"]};
+        --line: {theme["line"]};
+        --paper: {theme["paper"]};
+        --panel: {theme["panel"]};
+        --accent: {theme["accent"]};
+    }}
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
+        background: var(--paper) !important;
+        color: var(--ink) !important;
+    }}
+    .block-container {{
         max-width: 1440px;
         padding-top: 2.2rem;
         padding-bottom: 3rem;
-    }
-    h1, h2, h3 {
-        color: var(--ink) !important;
-        letter-spacing: -0.025em;
-    }
-    h1 {
+    }}
+    h1, h2, h3, p, label, li, .stMarkdown,
+    [data-testid="stCaptionContainer"] {{
+        color: var(--ink);
+    }}
+    h1, h2, h3 {{ letter-spacing: -0.025em; }}
+    h1 {{
         font-weight: 750 !important;
         padding-bottom: .55rem;
         border-bottom: 2px solid var(--line);
-    }
-    h2 {
+    }}
+    h2 {{
         margin-top: 2rem !important;
         padding-bottom: .45rem;
         border-bottom: 1px solid var(--line);
         font-weight: 700 !important;
-    }
-    h3 {
-        font-weight: 650 !important;
-    }
-    [data-testid="stMetric"] {
-        padding: .35rem .15rem;
-    }
-    [data-testid="stMetricLabel"] {
+    }}
+    h3 {{ font-weight: 650 !important; }}
+    [data-testid="stMetric"] {{ padding: .35rem .15rem; }}
+    [data-testid="stMetricLabel"] {{
         color: var(--muted) !important;
         font-size: .86rem !important;
         font-weight: 600 !important;
-    }
-    [data-testid="stMetricValue"] {
+    }}
+    [data-testid="stMetricValue"] {{
         color: var(--accent) !important;
         font-weight: 750 !important;
         letter-spacing: -.035em;
-    }
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        background: var(--panel);
-        border: 1px solid var(--line);
+    }}
+    [data-testid="stVerticalBlockBorderWrapper"],
+    [data-testid="stDataFrame"], [data-testid="stTable"],
+    [data-testid="stExpander"] {{
+        background: var(--panel) !important;
+        border: 1px solid var(--line) !important;
         border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(23, 43, 77, .035);
-    }
-    [data-testid="stDataFrame"] {
-        border: 1px solid var(--line);
-        border-radius: 10px;
         overflow: hidden;
-        background: var(--panel);
-    }
-    [data-testid="stExpander"] {
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: var(--panel);
-    }
-    [data-testid="stCaptionContainer"] {
-        color: var(--muted);
-    }
-    [data-testid="stSidebar"] {
-        background: #eef2f7;
+    }}
+    [data-testid="stVerticalBlockBorderWrapper"] {{
+        box-shadow: 0 2px 10px rgba(0, 0, 0, {".22" if dark_mode else ".035"});
+    }}
+    [data-testid="stSidebar"], [data-testid="stSidebarContent"] {{
+        background: ${theme['sidebar']} !important;
         border-right: 1px solid var(--line);
-    }
-    div[data-testid="stAlert"] {
-        border-radius: 10px;
-    }
+    }}
+    [data-testid="stTextInput"] input,
+    [data-testid="stSelectbox"] > div > div {{
+        background: var(--panel) !important;
+        color: var(--ink) !important;
+    }}
+    [data-testid="stCaptionContainer"] {{ color: var(--muted) !important; }}
+    div[data-testid="stAlert"] {{ border-radius: 10px; }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -270,6 +280,10 @@ with st.sidebar:
     st.code(str(RESULTS_DIR), language="text")
     st.caption("CSV: dense_original, hybrid_original, dense_updated, hybrid_updated, summary.")
     if st.button("Làm mới dữ liệu", use_container_width=True):
+        st.rerun()
+    toggle_label = "☀️ Chuyển sang giao diện sáng" if dark_mode else "🌙 Chuyển sang giao diện tối"
+    if st.button(toggle_label, use_container_width=True, key="toggle_dashboard_theme"):
+        st.session_state.rag_dashboard_dark_mode = not dark_mode
         st.rerun()
 
 if summary.empty:

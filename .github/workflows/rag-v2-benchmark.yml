@@ -212,3 +212,20 @@ jobs:
           path: evaluation/results/rag_v2/
           if-no-files-found: warn
           retention-days: 30
+
+      # Groq may exhaust the daily request quota across all configured keys.
+      # After saving and uploading this run's checkpoint, wait and dispatch
+      # the same benchmark again. The Python runner skips completed CSV rows.
+      - name: Wait for Groq quota and resume benchmark
+        if: always() && steps.benchmark.outputs.all_keys_quota_exhausted == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "All Groq keys are quota-limited. Checkpoint has been committed."
+          echo "Waiting 60 minutes before retrying the full benchmark."
+          sleep 3600
+          gh workflow run .github/workflows/rag-v2-benchmark.yml \
+            --ref feature/rag-architecture-v2 \
+            -f max_questions=200
+          echo "A new resumable benchmark run has been dispatched."

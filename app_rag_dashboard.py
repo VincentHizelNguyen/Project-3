@@ -3,7 +3,6 @@
 Reads only evaluation/results/rag_v2/*.csv. It does not run retrieval or call an LLM.
 """
 from pathlib import Path
-import json
 
 import pandas as pd
 import streamlit as st
@@ -22,15 +21,18 @@ LABELS = {
     ("dense", "updated"): "Dense · Updated",
     ("hybrid", "updated"): "Hybrid · Updated",
 }
-QUALITY_METRICS = {
-    "token_f1": ("Token F1", "Điểm trùng khớp token giữa câu trả lời chatbot và đáp án tham chiếu."),
-    "rouge_l": ("ROUGE-L F1", "Mức độ tương đồng chuỗi dựa trên dãy con chung dài nhất."),
-    "bert_score_f1": ("BERTScore F1", "Mức độ tương đồng ngữ nghĩa giữa câu trả lời và đáp án tham chiếu."),
-    "context_precision": ("Context Precision", "Mức độ các đoạn context được truy xuất có liên quan đến câu hỏi."),
-    "context_recall": ("Context Recall", "Mức độ context truy xuất bao phủ thông tin cần thiết để trả lời."),
-    "faithfulness": ("Faithfulness", "Mức độ câu trả lời bám vào nội dung context được truy xuất."),
-    "answer_relevancy": ("Answer Relevancy", "Mức độ câu trả lời tập trung đúng vào câu hỏi."),
+REFERENCE_METRICS = {
+    "token_f1": ("Token F1", "Tỷ lệ overlap token có xét precision/recall giữa câu trả lời sinh và đáp án tham chiếu."),
+    "rouge_l": ("ROUGE-L F1", "Độ tương đồng dựa trên chuỗi con chung dài nhất; nhạy với cách diễn đạt và thứ tự từ."),
+    "bert_score_f1": ("BERTScore F1", "Độ tương đồng ngữ nghĩa ở cấp token embedding; bổ sung góc nhìn ngữ nghĩa so với so khớp bề mặt."),
 }
+RAG_METRICS = {
+    "context_precision": ("Context Precision", "Mức độ các context được truy xuất có liên quan/hữu ích; điểm cao cho thấy ít context không liên quan hơn."),
+    "context_recall": ("Context Recall", "Mức độ context truy xuất bao phủ thông tin cần thiết theo reference; phụ thuộc chất lượng và tính cập nhật của reference."),
+    "faithfulness": ("Faithfulness", "Mức độ các phát biểu trong câu trả lời được hỗ trợ bởi context truy xuất; không đồng nghĩa với đúng sự thật ngoài nguồn."),
+    "answer_relevancy": ("Answer Relevancy", "Mức độ câu trả lời tập trung vào câu hỏi, hạn chế lạc đề; không tự xác nhận tính đúng đắn của nội dung."),
+}
+QUALITY_METRICS = {**REFERENCE_METRICS, **RAG_METRICS}
 TIME_METRICS = {
     "retrieval_seconds_avg": "Retrieval latency (giây)",
     "generation_seconds_avg": "Generation latency (giây)",
@@ -87,39 +89,47 @@ def load_results():
 
 def metric_insight(summary, metric, label, is_time=False):
     if metric not in summary or summary[metric].notna().sum() == 0:
-        return "Chưa có đủ dữ liệu để đưa ra nhận xét."
+        return "Chưa có dữ liệu hợp lệ cho metric này."
     values = summary[["config", metric]].dropna().sort_values(metric, ascending=is_time)
     if values.empty:
-        return "Chưa có đủ dữ liệu để đưa ra nhận xét."
-    best = values.iloc[0]
-    worst = values.iloc[-1]
+        return "Chưa có dữ liệu hợp lệ cho metric này."
+    best, worst = values.iloc[0], values.iloc[-1]
     if len(values) == 1:
-        return f"Mới có dữ liệu ở {best['config']}; cần đủ bốn cấu hình để so sánh."
+        return f"Chỉ có dữ liệu ở {best['config']}; chưa đủ cấu hình để đối chiếu."
+    spread = float(worst[metric] - best[metric])
     if is_time:
-        diff = float(worst[metric] - best[metric])
         return (
-            f"{best['config']} có thời gian thấp nhất ({best[metric]:.2f}s); "
-            f"{worst['config']} cao nhất ({worst[metric]:.2f}s), chênh {diff:.2f}s. "
-            "Latency tổng có thể chịu ảnh hưởng bởi quota/retry API; không nên quy toàn bộ "
-            "chênh lệch cho cấu trúc Knowledge Base."
+            f"{best['config']} có trung bình thấp nhất ({best[metric]:.2f}s), "
+            f"{worst['config']} cao nhất ({worst[metric]:.2f}s), khoảng chênh {spread:.2f}s. "
+            "Đây là thống kê mô tả; thời gian có thể chịu ảnh hưởng bởi quota, retry và tải API, "
+            "nên không thể quy chênh lệch này riêng cho cấu trúc dữ liệu."
         )
     return (
-        f"{best['config']} đạt điểm cao nhất ({best[metric]:.3f}); "
-        f"{worst['config']} thấp nhất ({worst[metric]:.3f}). "
-        f"Đây là so sánh theo bộ Q&A tham chiếu hiện tại, không phải kết luận tuyệt đối "
-        f"về độ đúng của Knowledge Base Updated."
+        f"{best['config']} cao nhất ({best[metric]:.3f}); {worst['config']} thấp nhất "
+        f"({worst[metric]:.3f}), khoảng chênh {spread:.3f}. Đây là thứ hạng theo trung bình "
+        "của benchmark hiện tại, chưa chứng minh khác biệt có ý nghĩa thống kê hoặc ưu thế "
+        "tổng quát ngoài bộ câu hỏi/reference đang dùng."
     )
 
 
-def render_bar_chart(data, metric, title, help_text, is_time=False):
-    chart_data = data[["config", metric]].dropna().set_index("config")
-    if chart_data.empty:
+def render_grouped_chart(data, metric_definitions, title, y_label="Điểm"):
+    available = [metric for metric in metric_definitions if metric in data]
+    if not available:
         st.info(f"Chưa có dữ liệu cho {title}.")
         return
+    chart = data[["config"] + available].copy().set_index("config")
+    for metric in available:
+        chart[metric] = pd.to_numeric(chart[metric], errors="coerce")
+    chart = chart.rename(columns={metric: metric_definitions[metric][0] for metric in available})
     st.markdown(f"**{title}**")
-    st.caption(help_text)
-    st.bar_chart(chart_data, y=metric, x_label="Cấu hình", y_label="Giây" if is_time else "Điểm", height=260)
-    st.caption("**Insight:** " + metric_insight(data, metric, title, is_time=is_time))
+    st.caption("Mỗi màu là một metric; trong mỗi cấu hình, các cột được đặt cạnh nhau để so sánh trực tiếp.")
+    st.bar_chart(chart, height=360, y_label=y_label)
+    with st.expander("Diễn giải metric và insight", expanded=True):
+        for metric in available:
+            label, help_text = metric_definitions[metric]
+            st.markdown(f"**{label}**")
+            st.caption(help_text)
+            st.write(metric_insight(data, metric, label))
 
 
 st.set_page_config(
@@ -166,17 +176,23 @@ st.dataframe(table, use_container_width=True, hide_index=True)
 
 st.subheader("2. Chất lượng câu trả lời")
 st.markdown(
-    "Mỗi biểu đồ dùng **cột đứng**, đặt bốn cấu hình cạnh nhau để so sánh trực tiếp. "
-    "Điểm càng cao thường càng tốt."
+    "Chia thành hai nhóm theo bản chất phép đo: **2.1** đối chiếu trực tiếp với đáp án tham chiếu; "
+    "**2.2** đánh giá retrieval và câu trả lời theo các tiêu chí RAG/LLM Judge. "
+    "Các điểm là trung bình trên tập câu hỏi, không phải xác suất câu trả lời đúng."
 )
-quality_available = [m for m in QUALITY_METRICS if m in summary]
-for start in range(0, len(quality_available), 2):
-    pair = quality_available[start:start + 2]
-    chart_cols = st.columns(2)
-    for col, metric in zip(chart_cols, pair):
-        with col:
-            label, help_text = QUALITY_METRICS[metric]
-            render_bar_chart(summary, metric, label, help_text)
+st.markdown("### 2.1. So sánh với đáp án tham chiếu")
+st.caption(
+    "Nhóm này đo mức độ giống nhau giữa câu trả lời sinh và reference. "
+    "Kết quả chịu ảnh hưởng bởi cách diễn đạt và mức độ cập nhật của đáp án tham chiếu."
+)
+render_grouped_chart(summary, REFERENCE_METRICS, "So sánh các metric tham chiếu")
+
+st.markdown("### 2.2. Chất lượng RAG (LLM Judge)")
+st.caption(
+    "Nhóm này xem xét độ liên quan của context, mức độ bao phủ thông tin, "
+    "tính bám nguồn của câu trả lời và mức độ trả lời đúng trọng tâm."
+)
+render_grouped_chart(summary, RAG_METRICS, "So sánh các metric chất lượng RAG")
 
 st.subheader("3. Thời gian xử lý")
 st.caption("Các biểu đồ latency dùng giây; cột thấp hơn là nhanh hơn.")
@@ -184,23 +200,26 @@ time_available = [m for m in TIME_METRICS if m in summary]
 time_cols = st.columns(len(time_available) or 1)
 for col, metric in zip(time_cols, time_available):
     with col:
-        render_bar_chart(summary, metric, TIME_METRICS[metric],
-                         "Thời gian trung bình trên các câu đã được đánh giá.",
-                         is_time=True)
+        chart_data = summary[["config", metric]].dropna().set_index("config")
+        if not chart_data.empty:
+            st.markdown(f"**{TIME_METRICS[metric]}**")
+            st.bar_chart(chart_data, y=metric, height=250, y_label="Giây")
+            st.caption("**Insight:** " + metric_insight(summary, metric, TIME_METRICS[metric], is_time=True))
 
 st.subheader("4. Tác động của việc cập nhật Knowledge Base")
 st.warning(
     "**Giới hạn quan trọng của benchmark:** Bộ 200 câu Q&A và đáp án tham chiếu được xây dựng "
     "từ Knowledge Base Original. Vì vậy, phép so sánh hiện tại có lợi thế tham chiếu cho Original. "
     "Khi Updated bổ sung/sửa thông tin, câu trả lời đúng theo dữ liệu mới có thể khác đáp án cũ "
-    "và bị Token F1/ROUGE-L/BERTScore đánh giá thấp. Do đó, điểm số Updated giảm không đủ để "
-    "kết luận Knowledge Base Updated kém chính xác hơn."
+    "và bị Token F1/ROUGE-L/BERTScore đánh giá thấp. Context Recall cũng dùng reference làm căn cứ "
+    "xác định thông tin cần được bao phủ. Do đó, điểm Updated thấp hơn không đủ để kết luận "
+    "Knowledge Base Updated kém chính xác hơn."
 )
 st.markdown(
-    "**Cách diễn giải phù hợp:** kết quả hiện tại đo mức độ khớp với bộ Q&A gốc và chất lượng "
-    "retrieval/context theo bộ câu hỏi đó. Muốn kết luận Updated cải thiện độ đúng của thông tin "
-    "mới, cần bổ sung bộ Q&A/reference được rà soát hoặc tạo độc lập từ Updated, đặc biệt cho "
-    "các nội dung thay đổi, mới thêm và bị loại bỏ."
+    "**Cách diễn giải khoa học:** kết quả hiện tại mô tả hiệu năng trên đúng bộ câu hỏi và "
+    "reference hiện có. Để đánh giá công bằng hơn, cần reference độc lập được rà soát chuyên gia, "
+    "phân loại câu hỏi theo thông tin không đổi/thay đổi/mới thêm/bị loại bỏ, và báo cáo độ bất định "
+    "(ví dụ bootstrap confidence interval) thay vì chỉ so sánh điểm trung bình."
 )
 
 for method, method_label in (("dense", "Dense"), ("hybrid", "Hybrid")):
@@ -209,66 +228,61 @@ for method, method_label in (("dense", "Dense"), ("hybrid", "Hybrid")):
         st.markdown(f"**{method_label}: Updated so với Original**")
         a, b, c = st.columns(3)
         for col, metric, title in (
-            (a, "token_f1", "Chênh lệch Token F1"),
-            (b, "faithfulness", "Chênh lệch Faithfulness"),
-            (c, "total_seconds_avg", "Chênh lệch total latency"),
+            (a, "token_f1", "Δ Token F1"),
+            (b, "faithfulness", "Δ Faithfulness"),
+            (c, "total_seconds_avg", "Δ Total latency"),
         ):
             if metric in pair and pd.notna(pair.loc["updated", metric]) and pd.notna(pair.loc["original", metric]):
                 delta = float(pair.loc["updated", metric] - pair.loc["original", metric])
                 col.metric(title, f"{delta:+.3f}" if metric != "total_seconds_avg" else f"{delta:+.2f}s")
+        st.caption(
+            "Δ được tính bằng Updated − Original; số dương là tăng điểm (riêng latency là tăng thời gian). "
+            "Đây là chênh lệch mô tả, chưa phải kiểm định ý nghĩa thống kê."
+        )
 
-st.subheader("5. Tra cứu từng câu hỏi và câu trả lời chatbot")
+st.subheader("5. Tra cứu câu hỏi và câu trả lời")
+st.caption(
+    "Chọn một mã câu hỏi để xem đúng câu đó. Bảng hiển thị bốn cấu hình, câu hỏi và câu trả lời "
+    "trong cùng một cột, kèm đầy đủ bảy metric chất lượng; không hiển thị nguồn hay context."
+)
 if details.empty:
     st.info("Chưa có dữ liệu chi tiết để tra cứu.")
 else:
     searchable = details.copy()
     searchable["id_text"] = searchable["id"].astype(str)
     question_ids = searchable["id_text"].dropna().unique().tolist()
+    question_ids = sorted(question_ids, key=lambda value: (0, int(value)) if value.isdigit() else (1, value))
     selected_id = st.selectbox("Chọn mã câu hỏi", question_ids)
     question_rows = searchable[searchable["id_text"] == selected_id].copy()
     if not question_rows.empty:
-        question = question_rows["question"].dropna().astype(str)
-        st.markdown("**Câu hỏi**")
-        st.info(question.iloc[0] if not question.empty else "Không có câu hỏi.")
-        reference = question_rows["reference_answer"].dropna().astype(str)
-        st.markdown("**Đáp án tham chiếu (được xây dựng từ Original)**")
-        st.write(reference.iloc[0] if not reference.empty else "Không có đáp án tham chiếu.")
-
-        st.markdown("**So sánh câu trả lời chatbot theo cả bốn cấu hình**")
+        question_values = question_rows["question"].dropna().astype(str)
+        selected_question = question_values.iloc[0] if not question_values.empty else "Không có câu hỏi."
+        display_rows = []
         for _, row in question_rows.sort_values(["kb", "method"]).iterrows():
-            with st.expander(f"{row.get('config', 'Cấu hình')} · Token F1: {row.get('token_f1', float('nan')):.3f}", expanded=True):
-                st.markdown("**Chatbot trả lời**")
-                answer = row.get("generated_answer")
-                st.write(str(answer) if pd.notna(answer) and str(answer).strip() else "Không có câu trả lời.")
-                m1, m2, m3, m4 = st.columns(4)
-                for col, metric, label in (
-                    (m1, "token_f1", "Token F1"),
-                    (m2, "faithfulness", "Faithfulness"),
-                    (m3, "answer_relevancy", "Answer Relevancy"),
-                    (m4, "total_seconds", "Total (s)"),
-                ):
-                    value = row.get(metric)
-                    col.metric(label, f"{float(value):.3f}" if pd.notna(value) else "—")
-                with st.expander("Context và nguồn được truy xuất"):
-                    try:
-                        contexts = json.loads(row.get("retrieved_contexts", "[]") or "[]")
-                    except (TypeError, ValueError):
-                        contexts = []
-                    try:
-                        sources = json.loads(row.get("retrieved_sources", "[]") or "[]")
-                    except (TypeError, ValueError):
-                        sources = []
-                    st.markdown("**Nguồn**")
-                    st.write(sources or "Không có dữ liệu nguồn.")
-                    st.markdown("**Retrieved contexts**")
-                    if contexts:
-                        for index, context in enumerate(contexts, 1):
-                            st.markdown(f"Context {index}")
-                            st.write(context)
-                    else:
-                        st.write("Không có context lưu trong CSV.")
+            answer = row.get("generated_answer")
+            answer = str(answer) if pd.notna(answer) and str(answer).strip() else "Không có câu trả lời."
+            record = {
+                "Cấu hình": row.get("config", "Không xác định"),
+                "Question ↓ Answer": f"Q: {selected_question}\n↓\nA: {answer}",
+            }
+            for metric, (label, _) in QUALITY_METRICS.items():
+                value = pd.to_numeric(pd.Series([row.get(metric)]), errors="coerce").iloc[0]
+                record[label] = round(float(value), 4) if pd.notna(value) else None
+            display_rows.append(record)
+        display_table = pd.DataFrame(display_rows)
+        st.dataframe(
+            display_table,
+            use_container_width=True,
+            hide_index=True,
+            height=min(620, 110 + 150 * len(display_table)),
+            column_config={
+                "Question ↓ Answer": st.column_config.TextColumn(
+                    "Question ↓ Answer", width="large"
+                ),
+            },
+        )
 
 st.caption(
-    "Lưu ý: các metric tự động chỉ là tín hiệu đánh giá; cần đọc câu trả lời, context và "
-    "đối chiếu thông tin cập nhật trước khi kết luận về độ chính xác thực tế."
+    "Lưu ý: các metric tự động là tín hiệu đánh giá chứ không phải bằng chứng tuyệt đối. "
+    "Cần xem xét nội dung câu trả lời, context và tính cập nhật của nguồn dữ liệu trước khi kết luận."
 )

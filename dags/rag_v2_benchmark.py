@@ -53,18 +53,8 @@ def _run_batch(start: int, limit: int) -> None:
         "--start", str(start), "--limit", str(limit),
     ], check=False)
 
-    # A quota exit (75) is deliberately raised as a task failure so Airflow
-    # releases the worker slot and retries this same batch after one hour.
-    if result.returncode != 0:
-        if result.returncode == 75:
-            raise AirflowException(
-                "All configured Groq keys are quota-limited. "
-                "Checkpoint retained; Airflow will retry this batch in one hour."
-            )
-        raise AirflowException(
-            f"Benchmark exited with code {result.returncode}; batch will be retried."
-        )
-
+    # Save and push partial CSV progress even when the script exits on quota.
+    # This makes the checkpoint durable before Airflow schedules the retry.
     results_dir = "evaluation/results/rag_v2"
     run(["git", "add", results_dir])
     staged = subprocess.run(
@@ -73,12 +63,24 @@ def _run_batch(start: int, limit: int) -> None:
     if staged.returncode == 1:
         run(["git", "config", "user.name", "Airflow RAG V2 benchmark"])
         run(["git", "config", "user.email", "airflow-rag-v2@users.noreply.github.com"])
-        run(["git", "commit", "-m", f"Save RAG V2 benchmark batch {start}-{start + limit - 1}"])
+        run(["git", "commit", "-m", f"Save RAG V2 benchmark checkpoint {start}-{start + limit - 1}"])
         run(["git", "push", "origin", "HEAD:feature/rag-architecture-v2"])
     elif staged.returncode != 0:
         raise AirflowException("Could not inspect staged benchmark checkpoint.")
     else:
         logging.info("No CSV changes to commit for batch %s-%s", start, start + limit - 1)
+
+    # Exit 75 means every configured key is currently quota-limited. The
+    # partial checkpoint is already pushed; retry this same batch in one hour.
+    if result.returncode == 75:
+        raise AirflowException(
+            "All configured Groq keys are quota-limited. "
+            "Checkpoint pushed; Airflow will retry this batch in one hour."
+        )
+    if result.returncode != 0:
+        raise AirflowException(
+            f"Benchmark exited with code {result.returncode}; batch will be retried."
+        )
 
 
 with DAG(

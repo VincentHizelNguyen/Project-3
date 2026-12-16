@@ -37,6 +37,13 @@ QUALITY_METRICS = {**REFERENCE_METRICS, **RAG_METRICS}
 TIME_METRICS = {
     "retrieval_seconds_avg": "Retrieval latency (giây)",
 }
+TIME_METRIC_DEFINITIONS = {
+    "retrieval_seconds_avg": (
+        "Đo thời gian hệ thống tìm kiếm và trả về các đoạn tài liệu liên quan cho một câu hỏi. "
+        "Giá trị càng thấp nghĩa là quá trình retrieval càng nhanh. Metric này chỉ tính thời gian "
+        "truy xuất, không bao gồm thời gian LLM sinh câu trả lời cuối cùng."
+    ),
+}
 
 
 def read_csv(path):
@@ -245,6 +252,7 @@ if metric in summary:
     chart_data = summary[["config", metric]].dropna().set_index("config")
     if not chart_data.empty:
         st.markdown(f"**{TIME_METRICS[metric]}**")
+        st.caption(TIME_METRIC_DEFINITIONS.get(metric, ""))
         st.bar_chart(chart_data, y=metric, height=250, y_label="Giây", horizontal=False)
         st.caption("**Insight:** " + metric_insight(summary, metric, TIME_METRICS[metric], is_time=True))
 

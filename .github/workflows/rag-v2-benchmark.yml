@@ -6,7 +6,7 @@ on:
       max_questions:
         description: "How many questions to process (1-200)"
         required: true
-        default: "200"
+        default: "50"
         type: string
   workflow_call:
     inputs:
@@ -25,7 +25,7 @@ concurrency:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 290
+    timeout-minutes: 350
     steps:
       - name: Check out V2 branch
         uses: actions/checkout@v4
@@ -147,7 +147,6 @@ jobs:
 
       - name: Run benchmark in batches of 10
         id: benchmark
-        timeout-minutes: 220
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MAX_QUESTIONS: ${{ inputs.max_questions }}
@@ -166,7 +165,6 @@ jobs:
             python -m evaluation.run_rag_v2_benchmark --start "$start" --limit "$limit"
             code=$?
             if [ "$code" -eq 75 ]; then
-              echo "quota" > "$RUNNER_TEMP/rag-v2-quota-exhausted"
               exit 75
             elif [ "$code" -ne 0 ]; then
               exit "$code"
@@ -210,26 +208,3 @@ jobs:
           path: evaluation/results/rag_v2/
           if-no-files-found: warn
           retention-days: 30
-
-      - name: Wait and dispatch a resumable run after quota exhaustion
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.RAG_BENCHMARK_DISPATCH_TOKEN }}
-        run: |
-          set -euo pipefail
-          marker="$RUNNER_TEMP/rag-v2-quota-exhausted"
-          if [ ! -f "$marker" ]; then
-            echo "No quota exhaustion in this run; no follow-up dispatch needed."
-            exit 0
-          fi
-          if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::Add repository secret RAG_BENCHMARK_DISPATCH_TOKEN (a token with Actions: write) so this workflow can dispatch its next run."
-            exit 1
-          fi
-          echo "All configured Groq keys are quota-limited."
-          echo "Checkpoint has been committed and uploaded. Waiting 60 minutes before retrying."
-          sleep 3600
-          gh workflow run rag-v2-benchmark.yml \
-            --ref feature/rag-architecture-v2 \
-            -f max_questions=200
-          echo "Dispatched a fresh run. It will resume from the committed CSV checkpoints and start key rotation from key 1."

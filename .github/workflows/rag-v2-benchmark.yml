@@ -25,6 +25,8 @@ concurrency:
 
 jobs:
   benchmark:
+    outputs:
+      quota_exhausted: ${{ steps.benchmark.outputs.all_keys_quota_exhausted }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
